@@ -4,8 +4,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('blog.urls'))
+    path('dashboard/admin/20101720082004/', admin.site.urls),
+    path('', include('blog.urls')),
+    path('api/', include('blog.urls')),
 ] 
 
 # Custom Error Handlers
