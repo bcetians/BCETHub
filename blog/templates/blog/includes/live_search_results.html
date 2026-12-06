@@ -1,3 +1,4 @@
+{% load static %}
 {% if query %}
     <div class="live-search-dropdown">
         {% if post_results or faculty_results or routine_results or mess_results or induction_results or branch_results or notes_results or pyqs_results or assignments_results or community_results or portfolio_results %}
@@ -5,13 +6,13 @@
             {% if portfolio_results %}
                 <div class="live-search-cat">
                     <span class="cat-label">Student Portfolios</span>
-                    {% for port in portfolio_results|slice:":4" %}
+                    {% for port in portfolio_results|slice:":6" %}
                         <a href="{% url 'student_portfolio_profile' username=port.user.username %}" class="live-search-item bcet-live-search-profile">
                             <div class="live-search-avatar">
                                 {% if port.profile_pic %}
                                     <img src="{{ port.profile_pic.url }}" alt="{{ port.display_name }}">
                                 {% else %}
-                                    <span>{{ port.user.username|slice:":2"|upper }}</span>
+                                    <img src="{% static 'img/defult.jpeg' %}" alt="{{ port.display_name }}">
                                 {% endif %}
                             </div>
                             <div class="live-search-info">
@@ -25,7 +26,11 @@
                                     @{{ port.user.username }}
                                     {% if port.calculated_academic_year %}
                                         • {{ port.calculated_academic_year }}
-                                    {% elif port.department %}
+                                    {% endif %}
+                                    {% if port.section %}
+                                        • Sec: {{ port.section }}
+                                    {% endif %}
+                                    {% if not port.calculated_academic_year and not port.section and port.department %}
                                         • {{ port.department|truncatechars:20 }}
                                     {% endif %}
                                 </span>
@@ -44,8 +49,8 @@
                             <div class="live-search-avatar">
                                 {% if com.group_logo %}
                                     <img src="{{ com.group_logo.url }}" alt="{{ com.group_name }}">
-                                {% else %}
-                                    <span>{{ com.group_name|slice:":2"|upper }}</span>
+                                    {% else %}
+                                    <img src="{{ com.group_logo.url }}" alt="{{ com.group_name }}">
                                 {% endif %}
                             </div>
                             <div class="live-search-info">

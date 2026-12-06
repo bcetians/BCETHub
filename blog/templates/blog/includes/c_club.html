@@ -1,3 +1,4 @@
+{% load static %}
 <div class="bcet-club-card bcet-searchable-card" data-category="{{ com.get_group_type_display|lower }}" data-name="{{ com.group_name|lower }}" data-username="{{ com.username|lower }}" data-desc="{{ com.group_dec|default:''|lower }}" data-extra="{{ com.other_title|default:''|lower }} {{ com.get_group_type_display|lower }}">
     <!-- Mini cover banner -->
     <div class="{% if com.group_logo %}profile-banner{% else %}bcet-mini-banner{% endif %}">
@@ -17,11 +18,7 @@
                 {% if com.group_logo %}
                     <img src="{{ com.group_logo.url }}" alt="{{ com.group_name }}">
                 {% else %}
-                    <span>
-                        {% with words=com.group_name.split %}
-                            {{ words.0|slice:":1"|upper }}{{ words.1|slice:":1"|upper }}
-                        {% endwith %}
-                    </span>
+                    <img src="{% static 'img/defult.jpeg' %}" alt="{{ com.group_name }}">
                 {% endif %}
             </div>
         </a>
@@ -43,7 +40,7 @@
         <span class="bcet-club-username">
             @{{ com.username }}
             {% if com.is_bluetick %}
-                <i data-lucide="badge-check" style="color: #0095FF; width: 14px; height: 14px; margin-left: 2px; vertical-align: middle;"></i>
+                <span id="blue-tick" class="blue-tick-club"><i data-lucide="badge-check"></i></span>
             {% endif %}
         </span>
     </div>

@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% load static %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>
+    {% if portfolio.display_name %}
+        {{ portfolio.display_name }}
+    {% else %}
+        @{{ profile_user.username }}
+    {% endif %} - Links | BCETHub
+</title>
+<link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+<meta name="description" content="Connect with {% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} on BCETHub. Explore verified social channels, portfolio, projects, and external links." />
+<meta property="og:site_name" content="BCETHub" />
+<meta property="og:title" content="{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - Links" />
+<meta property="og:description" content="Connect with {% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} on BCETHub." />
+<meta property="og:type" content="profile" />
+<meta property="og:url" content="{{ request.build_absolute_uri }}" />
+{% if portfolio.profile_pic %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if portfolio.profile_pic %}{{ portfolio.profile_pic.url }}{% else %}{% static 'img/defult.jpeg' %}{% endif %}" />
+<script src="https://unpkg.com/htmx.org@2.0.6"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+/>
+{% endif %}
+
+<style>
+  :root {
+  --font-family:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-color: #1b1b1b;
+  --text-color: rgb(247, 245, 245);
+  --nav-bg: #1b1b1b;
+  --card-bg: #1b1b1b;
+  --input-bg: #1b1b1b;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --text-primary: #ffffff;
+  --border-box: #ffffff;
+  --border-box-active: #1b1b1b;
+  --text-muted: #888888;
+  --accent-blue: #007bff;
+  --accent-blue-hover: #0056b3;
+  --live-green: #28a745;
+  --live-green-glow: rgba(40, 167, 69, 0.25);
+  --footer-bg: #222222;
+  --icon-gray: #888888;
+  --profile-pop-shadow-active: #ff0000;
+  --profile-pop-shadow: #00b8ff;
+}
+
+[data-theme="light"] {
+  --bg-color: #f8f9fa;
+  --text-color: #1f2937;
+  --nav-bg: #ffffff;
+  --card-bg: #ffffff;
+  --input-bg: #f3f4f6;
+  --border-color: #e5e7eb;
+  --text-primary: #111827;
+  --border-box: #1b1b1b;
+  --border-box-active: #ffffff;
+  --text-muted: #6b7280;
+  --accent-blue: #007bff;
+  --accent-blue-hover: #0056b3;
+  --live-green: #198754;
+  --live-green-glow: rgba(25, 135, 84, 0.15);
+  --footer-bg: #f3f4f6;
+  --icon-gray: #6b7280;
+  --profile-pop-shadow: #ff0000;
+  --profile-pop-shadow-active: #00b8ff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-family);
+}
+
+body {
+  background-color: var(--bg-color);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--text-color);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+  overflow: auto;
+}
+
+main {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    /* padding: 20px; */
+    margin-bottom: 20px;
+}
+
+.navbar, footer, .footer, .feedback-floating-wrapper {
+  display: none !important;
+}
+
+body {
+  background-color: var(--bg-color, #121212);
+  color: var(--text-primary, #ffffff);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Base Wrapper */
+.bcet-lt-wrapper {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Master Shell */
+.bcet-lt-shell {
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.bcet-lt-mobile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 4px 2px;
+}
+
+.bcet-lt-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #ffffff);
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.bcet-lt-pill-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  transform: translateY(-1px);
+}
+
+.bcet-lt-pill-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bcet-lt-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary, #ffffff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.bcet-lt-icon-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  transform: translateY(-1px);
+}
+
+.bcet-lt-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Theme toggle icons */
+[data-theme="light"] .bcet-lt-icon-btn .moon-icon { display: none; }
+[data-theme="light"] .bcet-lt-icon-btn .sun-icon { display: block; }
+html:not([data-theme="light"]) .bcet-lt-icon-btn .moon-icon { display: block; }
+html:not([data-theme="light"]) .bcet-lt-icon-btn .sun-icon { display: none; }
+
+.bcet-lt-profile-card {
+  position: relative;
+  background-color: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  transition: border-color 0.2s ease;
+  margin-bottom: 18px;
+}
+
+.bcet-lt-ambient-cover {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  background-color: #0f172a;
+}
+
+.bcet-lt-ambient-cover.default-cover {
+  background: linear-gradient(135deg, #091322 0%, #1e293b 50%, #0369a1 100%);
+}
+
+.bcet-lt-ambient-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, var(--card-bg, #1b1b1b) 100%);
+}
+
+.bcet-lt-profile-body {
+  padding: 0 20px 22px;
+}
+
+/* Avatar container with glow */
+.bcet-lt-avatar-container {
+  position: relative;
+  width: 94px;
+  height: 94px;
+  margin: -47px auto 12px;
+  border-radius: 50%;
+  background: var(--card-bg, #1b1b1b);
+  padding: 4px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+
+.bcet-lt-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.bcet-lt-avatar-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0095ff;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--card-bg, #1b1b1b);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.bcet-lt-avatar-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bcet-lt-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.bcet-lt-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary, #ffffff);
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.bcet-lt-verified-icon {
+  color: #0095ff;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.bcet-lt-handle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 9999px;
+  font-size: 12.5px;
+  color: var(--text-muted, #888888);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 10px;
+}
+
+.bcet-lt-handle-btn:hover {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.35);
+  color: #0284c7;
+}
+
+.bcet-lt-handle-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.bcet-lt-headline {
+  font-size: 13px;
+  color: var(--text-primary, #ffffff);
+  margin: 0 auto 12px;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+.bcet-lt-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.bcet-lt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  color: var(--text-muted, #888888);
+}
+
+.bcet-lt-pill svg {
+  width: 11px;
+  height: 11px;
+}
+
+.bcet-lt-pill.pill-dept {
+  background: rgba(2, 132, 199, 0.08);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.bcet-lt-pill.pill-year {
+  background: rgba(34, 197, 94, 0.08);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.bcet-lt-pill.pill-relation.senior {
+  background: rgba(234, 179, 8, 0.12);
+  color: #facc15;
+  border-color: rgba(234, 179, 8, 0.3);
+}
+
+.bcet-lt-pill.pill-relation.junior {
+  background: rgba(168, 85, 247, 0.12);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.bcet-lt-pill.pill-relation.batchmate {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.bcet-lt-btn-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 18px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+}
+
+.bcet-lt-btn-main:hover {
+  background:var(--text-color);
+  color: var(--card-bg);
+}
+
+/* Stats Matrix (Desktop Only) */
+.bcet-lt-stats-card {
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  margin-bottom: 18px;
+}
+
+.bcet-lt-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bcet-lt-stat-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.bcet-lt-stat-num {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary, #ffffff);
+  display: block;
+  line-height: 1.2;
+}
+
+.bcet-lt-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #888888);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* QR Code Card (Desktop Only) */
+.bcet-lt-qr-card {
+  padding: 16px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.bcet-lt-qr-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin-bottom: 4px;
+}
+
+.bcet-lt-qr-sub {
+  font-size: 11px;
+  color: var(--text-muted, #888888);
+  margin-bottom: 12px;
+}
+
+.bcet-lt-qr-box {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.bcet-lt-qr-img {
+  width: 120px;
+  height: 120px;
+  display: block;
+}
+
+.bcet-lt-content-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Desktop header bar */
+.bcet-lt-desk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.bcet-lt-desk-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+}
+
+.bcet-lt-desk-title svg {
+  color: #0284c7;
+  width: 20px;
+  height: 20px;
+}
+
+/* Tabs Switcher */
+.bcet-lt-tabs-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bcet-lt-tabs {
+  display: flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  flex: 1;
+}
+
+.bcet-lt-tab-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #888888);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.bcet-lt-tab-btn:hover {
+  color: var(--text-primary, #ffffff);
+}
+
+.bcet-lt-tab-btn.is-active {
+  background: var(--card-bg, #1b1b1b);
+  color: #0284c7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.bcet-lt-tab-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Live Search Filter Box */
+.bcet-lt-search-box {
+  position: relative;
+  width: 100%;
+}
+
+.bcet-lt-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px 10px 38px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  color: var(--text-primary, #ffffff);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bcet-lt-search-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.bcet-lt-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted, #888888);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.bcet-lt-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Base Card Style */
+.bcet-lt-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  text-decoration: none;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+/* Glowing left indicator */
+.bcet-lt-preview-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.bcet-lt-preview-card:hover {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.04);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.bcet-lt-preview-card:hover::before {
+  background: #0284c7;
+}
+
+.bcet-lt-preview-card:hover .bcet-lt-arrow-icon {
+  transform: translate(3px, -3px);
+  color: #0284c7;
+}
+
+.bcet-lt-preview-card:hover .bcet-lt-thumb-img {
+  transform: scale(1.05);
+}
+
+/* Verified highlight */
+.bcet-lt-preview-card.is-verified {
+  border-color: rgba(0, 149, 255, 0.28);
+}
+
+.bcet-lt-preview-card.is-verified:hover {
+  border-color: #0095ff;
+  background: rgba(0, 149, 255, 0.06);
+}
+
+.bcet-lt-preview-card.is-verified:hover::before {
+  background: #0095ff;
+}
+
+/* THUMBNAIL CONTAINER */
+.bcet-lt-thumb-box {
+  position: relative;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bcet-lt-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+
+/* Thumbnail Shimmer / Loader */
+.bcet-lt-thumb-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.02) 100%);
+  background-size: 200% 100%;
+  animation: lt-shimmer 1.8s infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes lt-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Corner Favicon Overlay on Desktop */
+.bcet-lt-thumb-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  z-index: 2;
+}
+
+.bcet-lt-thumb-badge img {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* Service color icons */
+.thumb-resume { background: linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(2, 132, 199, 0.05)); color: #0284c7; }
+.thumb-github { background: linear-gradient(135deg, #1f2937, #111827); color: #ffffff; }
+.thumb-linkedin { background: linear-gradient(135deg, #0a66c2, #004182); color: #ffffff; }
+.thumb-website { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; }
+.thumb-instagram { background: linear-gradient(135deg, #e1306c, #833ab4); color: #ffffff; }
+.thumb-facebook { background: linear-gradient(135deg, #1877f2, #0c56b8); color: #ffffff; }
+.thumb-twitter { background: linear-gradient(135deg, #000000, #171717); color: #ffffff; }
+.thumb-youtube { background: linear-gradient(135deg, #ef4444, #991b1b); color: #ffffff; }
+.thumb-custom { background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(2, 132, 199, 0.04)); color: #0284c7; }
+
+/* TEXT & METADATA INFO */
+.bcet-lt-preview-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.bcet-lt-preview-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bcet-lt-preview-domain-pill {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  padding: 1px 7px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bcet-lt-preview-domain-pill svg {
+  width: 10px;
+  height: 10px;
+}
+
+.bcet-lt-preview-clicks {
+  font-size: 11px;
+  color: var(--text-muted, #888888);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bcet-lt-preview-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bcet-lt-preview-url {
+  font-size: 12px;
+  color: var(--text-muted, #888888);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ACTION BUTTONS (PREVIEW EYE, COPY, ARROW) */
+.bcet-lt-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bcet-lt-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  color: var(--text-muted, #888888);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  padding: 0;
+}
+
+.bcet-lt-action-btn:hover {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.35);
+  transform: translateY(-1px);
+}
+
+.bcet-lt-action-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bcet-lt-arrow-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted, #888888);
+  transition: all 0.2s ease;
+}
+
+.bcet-lt-arrow-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.bcet-lt-projects-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .bcet-lt-projects-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bcet-lt-project-card {
+  padding: 16px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.bcet-lt-project-card:hover {
+  border-color: #0284c7;
+  transform: translateY(-2px);
+}
+
+.bcet-lt-proj-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bcet-lt-proj-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin: 0;
+}
+
+.bcet-lt-proj-desc {
+  font-size: 12.5px;
+  color: var(--text-muted, #888888);
+  line-height: 1.45;
+  margin: 0 0 10px 0;
+  flex: 1;
+}
+
+.bcet-lt-proj-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.bcet-lt-proj-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(2, 132, 199, 0.08);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.bcet-lt-proj-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bcet-lt-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary, #ffffff);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.bcet-lt-mini-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+.bcet-lt-mini-btn.primary {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.bcet-lt-mini-btn.primary:hover {
+  background: #0369a1;
+}
+
+.bcet-lt-badges-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .bcet-lt-badges-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.bcet-lt-cert-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 18px;
+  transition: border-color 0.2s ease;
+}
+
+.bcet-lt-cert-card:hover {
+  border-color: #0284c7;
+}
+
+.bcet-lt-cert-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(234, 179, 8, 0.12);
+  color: #eab308;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bcet-lt-cert-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.bcet-lt-cert-info {
+  flex: 1;
+}
+
+.bcet-lt-cert-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin: 0 0 2px 0;
+}
+
+.bcet-lt-cert-org {
+  font-size: 12.5px;
+  color: var(--text-muted, #888888);
+  margin: 0 0 6px 0;
+}
+
+/* Empty State */
+.bcet-lt-empty {
+  padding: 44px 20px;
+  text-align: center;
+  background: rgba(2, 132, 199, 0.03);
+  border: 1px dashed rgba(2, 132, 199, 0.25);
+  border-radius: 18px;
+  color: var(--text-muted, #888888);
+  font-size: 13.5px;
+}
+
+.bcet-lt-empty svg {
+  width: 32px;
+  height: 32px;
+  color: #0284c7;
+  margin-bottom: 8px;
+}
+
+/* Mobile Floating Bottom Bar */
+.bcet-lt-mobile-bottombar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgb(var(--bg-color) / 70%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 15px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+}
+
+.bcet-lt-mobile-bottom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary, #ffffff);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  transition: all 0.15s ease;
+}
+
+.bcet-lt-mobile-bottom-btn:hover {
+  /* background: rgba(255, 255, 255, 0.08); */
+  color: #0284c7;
+}
+
+.bcet-lt-mobile-bottom-btn.primary {
+  box-shadow: inset 0px 1px 1px rgba(255, 255, 255, 0.4),
+  inset 0px 2px 1px rgb(255 255 255 / 9%),
+  2px 2px 8px rgb(0 0 0 / 45%);
+  color: var(--border-box, #202020);
+  width: 60px;
+  max-width: 60px;
+  border-radius: 10px;
+}
+
+.bcet-lt-mobile-bottom-btn.primary:hover {
+  color: #0284c7;
+}
+
+.bcet-lt-mobile-bottom-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Footer branding */
+.bcet-lt-footer {
+  text-align: center;
+  margin-top: 36px;
+  padding-bottom: 20px;
+}
+
+.bcet-lt-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 9999px;
+  font-size: 12px;
+  color: var(--text-muted, #888888);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.bcet-lt-brand-pill:hover {
+  border-color: #0284c7;
+  color: var(--text-primary, #ffffff);
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.bcet-lt-brand-pill strong {
+  color: #0284c7;
+}
+
+.bcet-lt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bcet-lt-modal-backdrop.is-open {
+  display: flex;
+}
+
+.bcet-lt-modal {
+  color: white;
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+  animation: lt-modal-pop 0.22s ease-out;
+}
+
+@keyframes lt-modal-pop {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.bcet-lt-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.bcet-lt-modal-head h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Live Preview Box inside Modal */
+.bcet-lt-preview-stage {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.bcet-lt-preview-stage-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  background-color: #0f172a;
+}
+
+.bcet-lt-preview-stage-meta {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.bcet-lt-preview-stage-domain {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bcet-lt-preview-stage-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  margin: 0;
+}
+
+.bcet-lt-preview-stage-url {
+  font-size: 12px;
+  color: var(--text-muted, #888888);
+  word-break: break-all;
+}
+
+/* Modal Actions */
+.bcet-lt-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Toast */
+.bcet-lt-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(30px);
+  background: #0284c7;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10000;
+}
+
+.bcet-lt-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive Header Bar & Actions */
+.bcet-lt-desk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--card-bg, #1b1b1b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  margin-bottom: 14px;
+}
+
+.bcet-lt-desk-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+}
+
+.bcet-lt-desk-title svg {
+  color: #0284c7;
+  width: 18px;
+  height: 18px;
+}
+
+.bcet-lt-header-actions-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bcet-lt-active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+.bcet-lt-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  animation: bcetPulseDot 2s infinite ease-in-out;
+}
+
+@keyframes bcetPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.5; }
+}
+
+.bcet-lt-btn-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.bcet-lt-btn-add-link:hover {
+  background: rgba(2, 132, 199, 0.2);
+  border-color: rgba(2, 132, 199, 0.5);
+  color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.bcet-lt-handle-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 4px 0 10px 0;
+}
+
+.bcet-lt-handle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+
+.bcet-lt-verified-badge {
+  color: #0095ff;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.bcet-lt-btn-outline-portfolio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  background: var(--input-bg, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary, #ffffff);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.bcet-lt-btn-outline-portfolio:hover {
+  background: var(--text-primary, #ffffff);
+  border-color: var(--border-color, rgba(255, 255, 255, 0.14));
+  color:  var(--input-bg, rgba(255, 255, 255, 0.05));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+@media (min-width: 900px) {
+  .bcet-lt-desk-header {
+    display: none;
+  }
+  .bcet-lt-qr-card {
+    display: none;
+  }
+
+  .bcet-lt-shell {
+    max-width: 1100px;
+    padding: 32px 24px 80px;
+  }
+
+  .bcet-lt-layout-grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .bcet-lt-sidebar-col {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Desktop preview card expanded layout */
+  .bcet-lt-preview-card {
+    height: 102px;
+    padding: 12px 18px !important;
+  }
+
+  .bcet-lt-thumb-box {
+    width: 124px !important;
+    height: 78px !important;
+  }
+}
+
+@media (max-width: 899px) {
+  .bcet-lt-desk-header {
+    display: none;
+  }
+  .bcet-lt-qr-card {
+    display: none;
+  }
+
+  .bcet-lt-shell {
+    max-width: 480px;
+    padding: 12px 12px 90px;
+  }
+
+  .bcet-lt-layout-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Mobile preview card compact ergonomic touch size */
+  .bcet-lt-preview-card {
+    padding: 10px 12px !important;
+    min-height: 78px;
+  }
+
+  .bcet-lt-thumb-box {
+    width: 70px !important;
+    height: 58px !important;
+  }
+
+  .bcet-lt-preview-title {
+    font-size: 14px !important;
+  }
+}
+
+/* profile pop */
+#profile-pop {
+    cursor: pointer;
+}
+
+.profile-pop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(2px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+
+    overflow: hidden;
+    touch-action: none;
+}
+
+.profile-pop-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.profile-pop-image {
+    width: min(70vw, 70vh);
+    height: min(70vw, 70vh);
+    max-width: 100%;
+    max-height: 80dvh;
+
+    object-fit: cover;
+    border-radius: 50%;
+    box-sizing: border-box;
+
+    border: 2px solid var(--border-box);
+    background: var(--text-color);
+
+    box-shadow: 0px 0px 18px var(--profile-pop-shadow);
+
+    cursor: grab;
+    user-select: none;
+    -webkit-user-drag: none;
+    touch-action: none;
+
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.2s ease;
+}
+
+.profile-pop-image.dragging {
+    cursor: grabbing;
+    transition: none;
+    border: 2px solid var(--border-box-active);
+    box-shadow: 0px 0px 18px var(--profile-pop-shadow-active);
+}
+
+.profile-pop-image.returning {
+    transition: transform 0.35s ease;
+}
+
+img#profile-pop {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.google-glow-border {
+    --glow-angle: 0deg;
+    --glow-border-width: 1.5px;
+    --glow-radius: 14px;
+
+    position: relative;
+    isolation: isolate;
+
+    box-sizing: border-box;
+
+    /* border: var(--glow-border-width) solid var(--border-color); */
+    /* border-radius: var(--glow-radius); */
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.38, 0.72, 0, 1);
+    }
+
+.google-glow-border::before {
+    content: "";
+
+    position: absolute;
+
+    inset: calc(var(--glow-border-width) * -1);
+
+    border-radius: inherit;
+
+    padding: var(--glow-border-width);
+
+    background:
+    conic-gradient(
+    from var(--glow-angle),
+
+    rgba(49, 134, 255, 0) 18%,
+    rgba(49, 134, 255, 0.08) 29%,
+
+    rgba(147, 120, 255, 0.18) 35%,
+    rgba(249, 107, 214, 0.42) 39%,
+
+    rgba(252, 65, 61, 0.72) 43%,
+    rgba(255, 107, 43, 0.95) 47%,
+
+    rgba(254, 199, 0, 1) 50%,
+    rgba(255, 219, 15, 0.95) 53%,
+
+    rgba(136, 222, 66, 0.82) 57%,
+    rgba(14, 188, 95, 0.9) 62%,
+
+    rgba(46, 170, 178, 0.72) 68%,
+    rgba(0, 169, 187, 0.72) 72%,
+
+    rgba(49, 134, 255, 0.35) 77%,
+    rgba(49, 134, 255, 0) 91%
+    );
+
+    -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+
+    mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+    mask-composite: exclude;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    z-index: 10;
+
+    filter: blur(0.15px);
+
+    transition:
+    opacity 250ms cubic-bezier(0.38, 0.72, 0, 1);
+    }
+
+.google-glow-border.is-glowing {
+    border-color: transparent !important;
+    }
+
+.google-glow-border.is-glowing::before {
+    opacity: 1;
+    }
+
+.google-glow-border.is-locked {
+    border-color: transparent !important;
+    }
+
+.google-glow-border.is-locked::before {
+    opacity: 1;
+    }
+
+.google-glow-border > * {
+    position: relative;
+    z-index: 2;
+    }
+
+@media (hover: hover) and (pointer: fine) {
+    .google-glow-border:hover {
+      border-color: transparent;
+    }
+  }
+
+@media (prefers-reduced-motion: reduce) {
+    .google-glow-border::before {
+    transition: none;
+    }
+  }
+
+/* blue Tick */
+
+#blue-tick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: #0095ff;
+    border-radius: 50%;
+}
+
+#blue-tick svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    flex-shrink: 0;
+}
+
+/* User Blue Tick */
+.blue-tick-user svg {
+    color: var(--text-primary);
+}
+
+/* Club Blue tick */
+.blue-tick-club svg {
+    color: var(--text-primary);
+}
+</style>
+
+</head>
+<body>
+
+{% if is_blocked_locked %}
+<!-- Blocked Notice -->
+<div class="bcet-lt-wrapper">
+  <div class="bcet-lt-shell" style="max-width: 500px; margin: 40px auto; text-align: center;">
+    <div class="bcet-lt-profile-card" style="padding: 44px 20px;">
+      <div style="width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); display: flex; align-items: center; justify-content: center; color: #ef4444;">
+        <i data-lucide="ban" style="width: 30px; height: 30px;"></i>
+      </div>
+      <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px;">Profile is Blocked</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 20px; line-height: 1.5;">This profile is currently blocked and is only accessible to the account owner.</p>
+      <a href="{% url 'home' %}" class="bcet-lt-pill-btn" style="justify-content: center;">
+        <i data-lucide="home"></i>
+        <span>Go to BCETHub Home</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% elif is_private_locked %}
+<!-- Private Notice -->
+<div class="bcet-lt-wrapper">
+  <div class="bcet-lt-shell" style="max-width: 500px; margin: 40px auto; text-align: center;">
+    <div class="bcet-lt-profile-card" style="padding: 44px 20px;">
+      <div style="width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); display: flex; align-items: center; justify-content: center; color: #ef4444;">
+        <i data-lucide="lock" style="width: 30px; height: 30px;"></i>
+      </div>
+      <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px;">Profile is Private</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 20px; line-height: 1.5;">@{{ profile_user.username }} has set their portfolio and links to private mode.</p>
+      <a href="{% url 'home' %}" class="bcet-lt-pill-btn" style="justify-content: center;">
+        <i data-lucide="home"></i>
+        <span>Go to BCETHub Home</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- Main Linktree Page -->
+<div class="bcet-lt-wrapper">
+  <div class="bcet-lt-shell">
+
+    <!-- MOBILE TOP APP-BAR (< 900px) -->
+    <header class="bcet-lt-mobile-topbar bcet-lt-mobile-only">
+      <a href="{% url 'student_portfolio_profile' username=profile_user.username %}" class="bcet-lt-pill-btn" title="Back to Full Portfolio">
+        <i data-lucide="arrow-left"></i>
+        <span>Portfolio</span>
+      </a>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="openShareModal()" class="bcet-lt-icon-btn" title="Share profile">
+          <i data-lucide="share-2"></i>
+        </button>
+
+        <button type="button" onclick="toggleTheme()" class="bcet-lt-icon-btn" title="Toggle theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="bcet-lt-layout-grid">
+
+      <aside class="bcet-lt-sidebar-col">
+
+        <!-- Profile Identity Card -->
+        <div class="bcet-lt-profile-card">
+
+          <!-- Ambient cover banner -->
+          {% if portfolio.banner %}
+            <div class="bcet-lt-ambient-cover" style="background-image: url('{{ portfolio.banner.url }}');"></div>
+          {% elif portfolio.profile_pic %}
+            <div class="bcet-lt-ambient-cover" style="background-image: url('{{ portfolio.profile_pic.url }}'); filter: blur(4px); transform: scale(1.1);"></div>
+          {% else %}
+            <div class="bcet-lt-ambient-cover default-cover"></div>
+          {% endif %}
+
+          <div class="bcet-lt-profile-body">
+
+            <!-- Avatar with glow border -->
+            <div class="bcet-lt-avatar-container {% if portfolio.is_bluetick %} google-glow-border is-glowing{% endif %}">
+              {% if portfolio.profile_pic %}
+                <img src="{{ portfolio.profile_pic.url }}" alt="{{ portfolio.display_name }}" class="bcet-lt-avatar" id="profile-pop">
+              {% else %}
+                <img src="{% static 'img/defult.jpeg' %}" alt="{{ portfolio.display_name }}" class="bcet-lt-avatar" id="profile-pop">
+              {% endif %}
+            </div>
+
+            <!-- Display Name -->
+            <div class="bcet-lt-name-row">
+              <h1 class="bcet-lt-name">{{ portfolio.display_name }}</h1>
+            </div>
+
+            <!-- Handle with Verified Blue Tick (Matching Portfolio Profile) -->
+            <div class="bcet-lt-handle-row">
+              <span class="bcet-lt-handle">@{{ profile_user.username }}</span>
+              {% if portfolio.is_bluetick %}
+                <span id="blue-tick" class="blue-tick-user"><i data-lucide="badge-check"></i></span>
+              {% endif %}
+            </div>
+
+            <!-- Headline -->
+            {% if portfolio.headline %}
+              <p class="bcet-lt-headline">{{ portfolio.headline }}</p>
+            {% endif %}
+
+            <!-- Metadata Badges -->
+            <div class="bcet-lt-badges-row">
+              {% if relationship_badge %}
+              <span class="bcet-lt-pill pill-relation {{ relationship_badge.type }}">
+                {% if relationship_badge.type == 'senior' %}<i data-lucide="award"></i> Senior
+                {% elif relationship_badge.type == 'junior' %}<i data-lucide="user-check"></i> Junior
+                {% else %}<i data-lucide="users"></i> Batchmate{% endif %}
+              </span>
+              {% endif %}
+
+              {% if portfolio.calculated_academic_year %}
+              <span class="bcet-lt-pill pill-year">
+                <i data-lucide="graduation-cap"></i> {{ portfolio.calculated_academic_year }}{% if portfolio.current_semester %} (Sem {{ portfolio.current_semester }}){% endif %}
+              </span>
+              {% endif %}
+
+              {% if portfolio.department %}
+              <span class="bcet-lt-pill pill-dept">
+                <i data-lucide="book-open"></i> {{ portfolio.department }}
+              </span>
+              {% endif %}
+
+              {% if portfolio.admission_year %}
+              <span class="bcet-lt-pill">
+                <i data-lucide="calendar"></i> BCET '{{ portfolio.admission_year }}
+              </span>
+              {% endif %}
+            </div>
+
+            <!-- Portfolio Link Button -->
+            <a href="{% url 'student_portfolio_profile' username=profile_user.username %}" class="bcet-lt-btn-outline-portfolio" title="View Full Student Portfolio">
+              <i data-lucide="user"></i>
+              <span>View Full Portfolio</span>
+            </a>
+
+          </div>
+        </div>
+
+        <!-- LAPTOP EXCLUSIVE: Stats Matrix Widget (Without Visits) -->
+        <div class="bcet-lt-stats-card bcet-lt-desktop-only">
+          <div class="bcet-lt-stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="bcet-lt-stat-item">
+              <span class="bcet-lt-stat-num">{{ total_links_count }}</span>
+              <span class="bcet-lt-stat-label">Links</span>
+            </div>
+            <div class="bcet-lt-stat-item">
+              <span class="bcet-lt-stat-num">{{ projects|length }}</span>
+              <span class="bcet-lt-stat-label">Projects</span>
+            </div>
+            <div class="bcet-lt-stat-item">
+              <span class="bcet-lt-stat-num">{{ certifications|length }}</span>
+              <span class="bcet-lt-stat-label">Badges</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAPTOP EXCLUSIVE: Phone QR Code for Instant Mobile Scan -->
+        <div class="bcet-lt-qr-card bcet-lt-desktop-only">
+          <div class="bcet-lt-qr-title">
+            <i data-lucide="smartphone" style="width: 15px; height: 15px; color: #0284c7;"></i>
+            <span>Scan to View on Phone</span>
+          </div>
+          <p class="bcet-lt-qr-sub">Point your camera to experience the mobile UI</p>
+          <div class="bcet-lt-qr-box">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ request.build_absolute_uri|urlencode }}&bgcolor=ffffff&color=0f172a&margin=0" alt="Mobile QR Code" class="bcet-lt-qr-img" loading="lazy">
+          </div>
+        </div>
+
+      </aside>
+      <main class="bcet-lt-content-col">
+
+        <!-- Responsive Header Bar with Actions -->
+        <div class="bcet-lt-desk-header">
+          <div class="bcet-lt-desk-title">
+            <i data-lucide="sparkles"></i>
+            <span>Verified Links &amp; Showcase</span>
+            <span class="bcet-lt-active-badge">
+              <span class="bcet-lt-pulse-dot"></span>
+              <span>{{ total_links_count }} Active</span>
+            </span>
+          </div>
+
+          <div class="bcet-lt-header-actions-wrap">
+            {% if is_owner %}
+            <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=links&action=add" class="bcet-lt-btn-add-link" title="Add Link">
+              <i data-lucide="plus"></i>
+              <span>Add Link</span>
+            </a>
+            {% endif %}
+
+            <button type="button" onclick="openShareModal()" class="bcet-lt-icon-btn" title="Share this page">
+              <i data-lucide="share-2"></i>
+            </button>
+
+            <button type="button" onclick="toggleTheme()" class="bcet-lt-icon-btn" title="Toggle theme">
+              <i data-lucide="sun" class="sun-icon"></i>
+              <i data-lucide="moon" class="moon-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls: Tab Switcher & Instant Search Filter -->
+        <div class="bcet-lt-tabs-container">
+          <!-- Segmented Tab Switcher -->
+          <div class="bcet-lt-tabs">
+            <button type="button" class="bcet-lt-tab-btn is-active" id="tab-btn-links" onclick="switchLinktreeTab('links')">
+              <i data-lucide="link-2"></i>
+              <span>Links</span>
+            </button>
+            {% if projects %}
+            <button type="button" class="bcet-lt-tab-btn" id="tab-btn-projects" onclick="switchLinktreeTab('projects')">
+              <i data-lucide="folder-git-2"></i>
+              <span>Projects</span>
+            </button>
+            {% endif %}
+            {% if certifications %}
+            <button type="button" class="bcet-lt-tab-btn" id="tab-btn-badges" onclick="switchLinktreeTab('badges')">
+              <i data-lucide="award"></i>
+              <span>Badges</span>
+            </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Live Search Filter Input -->
+        <div class="bcet-lt-search-box">
+          <i data-lucide="search" class="bcet-lt-search-icon"></i>
+          <input type="text" id="lt-search-input" onkeyup="filterLinktreeItems()" placeholder="Search links, projects, badges..." class="bcet-lt-search-input">
+        </div>
+
+        <div id="pane-links" class="bcet-lt-links-list">
+
+          <!-- 1. Resume / CV -->
+          {% if portfolio.resume %}
+          <div class="bcet-lt-preview-card" data-url="{{ portfolio.resume.url }}" data-title="Resume / Curriculum Vitae" data-domain="bcethub.in" onclick="handleCardClick(event, '{{ portfolio.resume.url }}')">
+            <div class="bcet-lt-thumb-box thumb-resume">
+              <i data-lucide="file-text" style="width: 28px; height: 28px;"></i>
+              <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                <i data-lucide="shield-check" style="width: 12px; height: 12px; color: #22c55e;"></i>
+              </div>
+            </div>
+            <div class="bcet-lt-preview-info">
+              <div class="bcet-lt-preview-top">
+                <span class="bcet-lt-preview-domain-pill"><i data-lucide="lock"></i> PDF Document</span>
+                <span class="bcet-lt-preview-clicks"><i data-lucide="shield-check" style="width: 12px; height: 12px; color: #22c55e;"></i> Official CV</span>
+              </div>
+              <strong class="bcet-lt-preview-title">Resume / Curriculum Vitae</strong>
+              <span class="bcet-lt-preview-url">View verified student credentials</span>
+            </div>
+            <div class="bcet-lt-actions-wrap">
+              <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.resume.url }}');" title="Copy Resume Link">
+                <i data-lucide="copy"></i>
+              </button>
+              <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 2. GitHub Profile -->
+          {% if portfolio.github %}
+          <div class="bcet-lt-preview-card" data-url="{{ portfolio.github }}" data-title="GitHub Profile &amp; Repositories" data-domain="github.com" onclick="handleCardClick(event, '{{ portfolio.github }}')">
+            <div class="bcet-lt-thumb-box thumb-github" data-thumb-src="{{ portfolio.github }}">
+              <div class="bcet-lt-thumb-shimmer">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                </svg>
+              </div>
+              <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                <img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="GitHub">
+              </div>
+            </div>
+            <div class="bcet-lt-preview-info">
+              <div class="bcet-lt-preview-top">
+                <span class="bcet-lt-preview-domain-pill"><i data-lucide="code-2"></i> github.com</span>
+                <span class="bcet-lt-preview-clicks">Source Code</span>
+              </div>
+              <strong class="bcet-lt-preview-title">GitHub Profile &amp; Repositories</strong>
+              <span class="bcet-lt-preview-url">{{ portfolio.github }}</span>
+            </div>
+            <div class="bcet-lt-actions-wrap">
+              <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.github }}');" title="Copy GitHub Link">
+                <i data-lucide="copy"></i>
+              </button>
+              <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 3. LinkedIn -->
+          {% if portfolio.linkedin %}
+          <div class="bcet-lt-preview-card" data-url="{{ portfolio.linkedin }}" data-title="LinkedIn Professional Network" data-domain="linkedin.com" onclick="handleCardClick(event, '{{ portfolio.linkedin }}')">
+            <div class="bcet-lt-thumb-box thumb-linkedin" data-thumb-src="{{ portfolio.linkedin }}">
+              <div class="bcet-lt-thumb-shimmer">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+              </div>
+              <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                <img src="https://www.google.com/s2/favicons?domain=linkedin.com&sz=64" alt="LinkedIn">
+              </div>
+            </div>
+            <div class="bcet-lt-preview-info">
+              <div class="bcet-lt-preview-top">
+                <span class="bcet-lt-preview-domain-pill"><i data-lucide="briefcase"></i> linkedin.com</span>
+                <span class="bcet-lt-preview-clicks">Professional</span>
+              </div>
+              <strong class="bcet-lt-preview-title">LinkedIn Professional Network</strong>
+              <span class="bcet-lt-preview-url">{{ portfolio.linkedin }}</span>
+            </div>
+            <div class="bcet-lt-actions-wrap">
+              <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.linkedin }}');" title="Copy LinkedIn Link">
+                <i data-lucide="copy"></i>
+              </button>
+              <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 4. Website / Portfolio -->
+          {% if portfolio.website %}
+          <div class="bcet-lt-preview-card" data-url="{{ portfolio.website }}" data-title="Personal Website &amp; Blog" data-domain="{{ portfolio.website }}" onclick="handleCardClick(event, '{{ portfolio.website }}')">
+            <div class="bcet-lt-thumb-box thumb-website" data-thumb-src="{{ portfolio.website }}">
+              <div class="bcet-lt-thumb-shimmer">
+                <i data-lucide="globe" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                <img src="https://www.google.com/s2/favicons?domain={{ portfolio.website|urlencode }}&sz=64" alt="Website">
+              </div>
+            </div>
+            <div class="bcet-lt-preview-info">
+              <div class="bcet-lt-preview-top">
+                <span class="bcet-lt-preview-domain-pill" data-domain-source="{{ portfolio.website }}">Personal Site</span>
+                <span class="bcet-lt-preview-clicks">Portfolio &amp; Work</span>
+              </div>
+              <strong class="bcet-lt-preview-title">Personal Website &amp; Blog</strong>
+              <span class="bcet-lt-preview-url">{{ portfolio.website }}</span>
+            </div>
+            <div class="bcet-lt-actions-wrap">
+              <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.website }}');" title="Copy Link">
+                <i data-lucide="copy"></i>
+              </button>
+              <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 5. Custom Links (With Rich Live Snapshot Previews & Click Counter) -->
+          {% for clink in custom_links %}
+          <div class="bcet-lt-preview-card" data-url="{{ clink.url }}" data-title="{{ clink.title }}" data-domain="{{ clink.url }}" onclick="handleCardClick(event, '{% url 'student_portfolio_linktree_click' username=profile_user.username link_id=clink.id %}')">
+            <div class="bcet-lt-thumb-box thumb-custom" data-thumb-src="{{ clink.url }}">
+              <div class="bcet-lt-thumb-shimmer">
+                <i data-lucide="{{ clink.icon_name|default:'link-2' }}" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                <img src="https://www.google.com/s2/favicons?domain={{ clink.url|urlencode }}&sz=64" alt="{{ clink.title }}" onerror="this.parentElement.style.display='none';">
+              </div>
+            </div>
+            <div class="bcet-lt-preview-info">
+              <div class="bcet-lt-preview-top">
+                <span class="bcet-lt-preview-domain-pill" data-domain-source="{{ clink.url }}">Link</span>
+              </div>
+              <strong class="bcet-lt-preview-title">{{ clink.title }}</strong>
+              <span class="bcet-lt-preview-url">{{ clink.url }}</span>
+            </div>
+            <div class="bcet-lt-actions-wrap">
+              <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ clink.url }}');" title="Copy Link">
+                <i data-lucide="copy"></i>
+              </button>
+              <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- 6. Bluetick Verified Socials -->
+          {% if portfolio.is_bluetick %}
+            {% if portfolio.instagram %}
+            <div class="bcet-lt-preview-card is-verified" data-url="{{ portfolio.instagram_url }}" data-title="Instagram Profile" data-domain="instagram.com" onclick="handleCardClick(event, '{{ portfolio.instagram_url }}')">
+              <div class="bcet-lt-thumb-box thumb-instagram" data-thumb-src="{{ portfolio.instagram_url }}">
+                <div class="bcet-lt-thumb-shimmer">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </div>
+                <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                  <img src="https://www.google.com/s2/favicons?domain=instagram.com&sz=64" alt="Instagram">
+                </div>
+              </div>
+              <div class="bcet-lt-preview-info">
+                <div class="bcet-lt-preview-top">
+                  <span class="bcet-lt-preview-domain-pill"><i data-lucide="camera"></i> instagram.com</span>
+                  <span class="bcet-lt-preview-clicks"><i data-lucide="badge-check" style="width: 12px; height: 12px; color: #0095ff;"></i> Verified</span>
+                </div>
+                <strong class="bcet-lt-preview-title">Instagram</strong>
+                <span class="bcet-lt-preview-url">Follow {{ portfolio.display_name }} on Instagram</span>
+              </div>
+              <div class="bcet-lt-actions-wrap">
+                <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.instagram_url }}');" title="Copy Instagram Link">
+                  <i data-lucide="copy"></i>
+                </button>
+                <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if portfolio.facebook %}
+            <div class="bcet-lt-preview-card is-verified" data-url="{{ portfolio.facebook_url }}" data-title="Facebook Profile" data-domain="facebook.com" onclick="handleCardClick(event, '{{ portfolio.facebook_url }}')">
+              <div class="bcet-lt-thumb-box thumb-facebook" data-thumb-src="{{ portfolio.facebook_url }}">
+                <div class="bcet-lt-thumb-shimmer">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/>
+                  </svg>
+                </div>
+                <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                  <img src="https://www.google.com/s2/favicons?domain=facebook.com&sz=64" alt="Facebook">
+                </div>
+              </div>
+              <div class="bcet-lt-preview-info">
+                <div class="bcet-lt-preview-top">
+                  <span class="bcet-lt-preview-domain-pill"><i data-lucide="user-plus"></i> facebook.com</span>
+                  <span class="bcet-lt-preview-clicks"><i data-lucide="badge-check" style="width: 12px; height: 12px; color: #0095ff;"></i> Verified</span>
+                </div>
+                <strong class="bcet-lt-preview-title">Facebook Profile</strong>
+                <span class="bcet-lt-preview-url">Connect on Facebook</span>
+              </div>
+              <div class="bcet-lt-actions-wrap">
+                <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.facebook_url }}');" title="Copy Facebook Link">
+                  <i data-lucide="copy"></i>
+                </button>
+                <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+              </div>
+            </div>
+            {% endif %}
+
+            {% if portfolio.twitter %}
+            <div class="bcet-lt-preview-card is-verified" data-url="{{ portfolio.twitter_url }}" data-title="Twitter / X" data-domain="x.com" onclick="handleCardClick(event, '{{ portfolio.twitter_url }}')">
+              <div class="bcet-lt-thumb-box thumb-twitter" data-thumb-src="{{ portfolio.twitter_url }}">
+                <div class="bcet-lt-thumb-shimmer">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                </div>
+                <div class="bcet-lt-thumb-badge bcet-lt-desktop-only">
+                  <img src="https://www.google.com/s2/favicons?domain=x.com&sz=64" alt="X / Twitter">
+                </div>
+              </div>
+              <div class="bcet-lt-preview-info">
+                <div class="bcet-lt-preview-top">
+                  <span class="bcet-lt-preview-domain-pill"><i data-lucide="message-square"></i> x.com</span>
+                  <span class="bcet-lt-preview-clicks"><i data-lucide="badge-check" style="width: 12px; height: 12px; color: #0095ff;"></i> Verified</span>
+                </div>
+                <strong class="bcet-lt-preview-title">Twitter / X</strong>
+                <span class="bcet-lt-preview-url">Follow updates on X</span>
+              </div>
+              <div class="bcet-lt-actions-wrap">
+                <button type="button" class="bcet-lt-action-btn" onclick="event.stopPropagation(); copyLink('{{ portfolio.twitter_url }}');" title="Copy X Link">
+                  <i data-lucide="copy"></i>
+                </button>
+                <div class="bcet-lt-arrow-icon"><i data-lucide="arrow-up-right"></i></div>
+              </div>
+            </div>
+            {% endif %}
+          {% endif %}
+
+          {% if not portfolio.resume and not portfolio.github and not portfolio.linkedin and not portfolio.website and not custom_links and not portfolio.instagram and not portfolio.facebook and not portfolio.twitter %}
+          <div class="bcet-lt-empty">
+            <i data-lucide="link-2"></i>
+            <p><strong>No links published yet!</strong></p>
+            <span>{% if is_owner %}Click 'Add Link' above to attach your websites, social profiles, and repositories.{% else %}This student hasn't shared links yet.{% endif %}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if projects %}
+        <div id="pane-projects" class="bcet-lt-projects-grid" style="display: none;">
+          {% for proj in projects %}
+          <div class="bcet-lt-project-card" data-title="{{ proj.title }}" data-domain="project">
+            <div class="bcet-lt-proj-head">
+              <h4 class="bcet-lt-proj-title">{{ proj.title }}</h4>
+              {% if proj.is_current %}
+              <span class="bcet-lt-pill pill-year" style="font-size: 10.5px; padding: 2px 7px; border-radius: 5px;">Active</span>
+              {% endif %}
+            </div>
+            {% if proj.description %}
+            <p class="bcet-lt-proj-desc">{{ proj.description|truncatewords:20 }}</p>
+            {% endif %}
+            {% if proj.skills_list %}
+            <div class="bcet-lt-proj-skills">
+              {% for sk in proj.skills_list|slice:":4" %}
+              <span class="bcet-lt-proj-tag">{{ sk }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="bcet-lt-proj-actions">
+              {% if proj.project_url %}
+              <a href="{{ proj.project_url }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-mini-btn primary">
+                <i data-lucide="external-link"></i> Live Demo
+              </a>
+              {% endif %}
+              {% if proj.github_url %}
+              <a href="{{ proj.github_url }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-mini-btn">
+                <i data-lucide="github"></i> Code
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if certifications %}
+        <div id="pane-badges" class="bcet-lt-badges-grid" style="display: none;">
+          {% for cert in certifications %}
+          <div class="bcet-lt-cert-card" data-title="{{ cert.name }}" data-domain="badge">
+            <div class="bcet-lt-cert-icon">
+              <i data-lucide="award"></i>
+            </div>
+            <div class="bcet-lt-cert-info">
+              <h4 class="bcet-lt-cert-title">{{ cert.name }}</h4>
+              <p class="bcet-lt-cert-org">{{ cert.issuing_organization }}</p>
+              {% if cert.credential_url %}
+              <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-mini-btn" style="margin-top: 4px;">
+                <i data-lucide="external-link"></i> Show Credential
+              </a>
+              {% elif cert.media %}
+              <a href="{{ cert.media.url }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-mini-btn" style="margin-top: 4px;">
+                <i data-lucide="file-check"></i> View Certificate
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </main>
+    </div>
+
+    <!-- Mobile Floating Bottom Action Bar (< 900px) -->
+    <div class="bcet-lt-mobile-bottombar bcet-lt-mobile-only">
+      <button type="button" onclick="openShareModal()" class="bcet-lt-mobile-bottom-btn primary">
+        <i data-lucide="share-2"></i>
+        <span>Share</span>
+      </button>
+
+      <button type="button" onclick="openMobileQrModal()" class="bcet-lt-mobile-bottom-btn">
+        <i data-lucide="qr-code"></i>
+        <span>QR</span>
+      </button>
+
+      <a href="{% url 'student_portfolio_profile' username=profile_user.username %}" class="bcet-lt-mobile-bottom-btn">
+        <i data-lucide="user"></i>
+        <span>Portfolio</span>
+      </a>
+    </div>
+
+    <!-- Clean footer branding -->
+    <footer class="bcet-lt-footer">
+      <a href="{% url 'home' %}" class="bcet-lt-brand-pill" title="BCETHub Home">
+        <i data-lucide="graduation-cap" style="width: 14px; height: 14px; color: #0284c7;"></i>
+        <span>Verified Student • <strong>BCETHub</strong></span>
+      </a>
+    </footer>
+
+  </div>
+</div>
+
+
+
+<!-- Mobile QR Code Modal -->
+<div class="bcet-lt-modal-backdrop" id="mobile-qr-modal" onclick="closeMobileQrModal(event)">
+  <div class="bcet-lt-modal" style="max-width: 380px; text-align: center;" onclick="event.stopPropagation()">
+    <div class="bcet-lt-modal-head">
+      <h3><i data-lucide="qr-code" style="width: 18px; height: 18px; color: #0284c7;"></i> Share QR Code</h3>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 16px;">Let classmates scan your Linktree profile directly:</p>
+    <div style="background: #ffffff; padding: 14px; border-radius: 16px; display: inline-block; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); margin-bottom: 16px;">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ request.build_absolute_uri|urlencode }}&bgcolor=ffffff&color=0f172a&margin=0" alt="Mobile QR Code" style="width: 180px; height: 180px; display: block;">
+    </div>
+    <div>
+      <button type="button" onclick="copyShareLink(); closeMobileQrModal();" class="bcet-lt-btn-main">
+        <i data-lucide="copy"></i>
+        <span>Copy Profile Link</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="bcet-lt-modal-backdrop" id="share-modal" onclick="closeShareModal(event)">
+  <div class="bcet-lt-modal" onclick="event.stopPropagation()">
+    <div class="bcet-lt-modal-head">
+      <h3><i data-lucide="share-2" style="width: 18px; height: 18px; color: #0284c7;"></i> Share Profile</h3>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+      <input type="text" id="share-link-input" value="{{ request.build_absolute_uri }}" readonly style="flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1)); border-radius: 10px; padding: 9px 12px; color: var(--text-primary, #ffffff); font-size: 13px; outline: none;">
+      <button type="button" onclick="copyShareLink()" class="bcet-lt-btn-main" style="width: auto; min-width: 90px; padding: 0 14px; font-size: 13px;">
+        <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+        <span>Copy</span>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <a href="https://api.whatsapp.com/send?text=Check%20out%20{{ portfolio.display_name|urlencode }}'s%20links%20on%20BCETHub:%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-pill-btn" style="justify-content: center; color: #25d366;">
+        <i data-lucide="message-circle"></i>
+        <span>WhatsApp</span>
+      </a>
+
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-pill-btn" style="justify-content: center; color: #0a66c2;">
+        <i data-lucide="linkedin"></i>
+        <span>LinkedIn</span>
+      </a>
+
+      <a href="https://twitter.com/intent/tweet?text=Check%20out%20{{ portfolio.display_name|urlencode }}'s%20links%20on%20BCETHub&url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" class="bcet-lt-pill-btn" style="justify-content: center;">
+        <i data-lucide="twitter"></i>
+        <span>X / Twitter</span>
+      </a>
+
+      <button type="button" onclick="triggerNativeShare()" class="bcet-lt-pill-btn" style="justify-content: center;">
+        <i data-lucide="share"></i>
+        <span>More Apps</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="bcet-lt-toast" id="bcet-toast">
+  <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+  <span id="bcet-toast-text">Link copied to clipboard!</span>
+</div>
+
+<script>
+// URL Preview resolver function
+function resolvePreviewThumbnail(url) {
+  try {
+    const raw = url.trim();
+    const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const path = u.pathname;
+
+    // 1. YouTube video thumbnail
+    if (host.includes('youtube.com') || host.includes('youtu.be')) {
+      let vid = '';
+      if (host.includes('youtu.be')) {
+        vid = path.substring(1).split('?')[0];
+      } else if (u.searchParams.has('v')) {
+        vid = u.searchParams.get('v');
+      }
+      if (vid) {
+        return {
+          thumbUrl: `https://img.youtube.com/vi/${vid}/hqdefault.jpg`,
+          domain: 'youtube.com',
+          fallbackFavicon: 'https://www.google.com/s2/favicons?domain=youtube.com&sz=128'
+        };
+      }
+    }
+
+    // 2. GitHub repo preview vs profile
+    if (host === 'github.com') {
+      const parts = path.split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        return {
+          thumbUrl: `https://opengraph.githubassets.com/1/${parts[0]}/${parts[1]}`,
+          domain: 'github.com',
+          fallbackFavicon: 'https://www.google.com/s2/favicons?domain=github.com&sz=128'
+        };
+      }
+      return {
+        thumbUrl: `https://s0.wp.com/mshots/v1/${encodeURIComponent(u.href)}?w=450`,
+        domain: 'github.com',
+        fallbackFavicon: 'https://www.google.com/s2/favicons?domain=github.com&sz=128'
+      };
+    }
+
+    // 3. Any standard website/blog: Live Website Snapshot via Automattic mshots
+    return {
+      thumbUrl: `https://s0.wp.com/mshots/v1/${encodeURIComponent(u.href)}?w=450`,
+      domain: host,
+      fallbackFavicon: `https://www.google.com/s2/favicons?domain=${host}&sz=128`
+    };
+  } catch(e) {
+    return {
+      thumbUrl: '',
+      domain: 'external',
+      fallbackFavicon: ''
+    };
+  }
+}
+
+// On DOM Loaded: Populate live URL snapshot previews
+document.addEventListener("DOMContentLoaded", function () {
+  // Populate Domain Pills
+  document.querySelectorAll('[data-domain-source]').forEach(pill => {
+    try {
+      const raw = pill.getAttribute('data-domain-source');
+      if (raw) {
+        const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+        const host = u.hostname.replace(/^www\./, '');
+        pill.innerHTML = `<i data-lucide="globe" style="width: 10px; height: 10px;"></i> ${host}`;
+      }
+    } catch(e) {}
+  });
+
+  // Load URL Previews for cards with data-thumb-src
+  document.querySelectorAll('[data-thumb-src]').forEach(box => {
+    const rawUrl = box.getAttribute('data-thumb-src');
+    if (!rawUrl) return;
+
+    const preview = resolvePreviewThumbnail(rawUrl);
+    if (preview.thumbUrl) {
+      const img = document.createElement('img');
+      img.className = 'bcet-lt-thumb-img';
+      img.alt = preview.domain;
+      img.loading = 'lazy';
+      img.src = preview.thumbUrl;
+
+      img.onload = function() {
+        // Remove shimmer and display loaded snapshot
+        const shimmer = box.querySelector('.bcet-lt-thumb-shimmer');
+        if (shimmer) shimmer.style.display = 'none';
+        box.prepend(img);
+      };
+
+      img.onerror = function() {
+        // Fallback to high-res favicon if screenshot fails
+        if (preview.fallbackFavicon) {
+          const fallbackImg = document.createElement('img');
+          fallbackImg.src = preview.fallbackFavicon;
+          fallbackImg.style.width = '28px';
+          fallbackImg.style.height = '28px';
+          fallbackImg.style.display = 'block';
+          const shimmer = box.querySelector('.bcet-lt-thumb-shimmer');
+          if (shimmer) {
+            shimmer.innerHTML = '';
+            shimmer.appendChild(fallbackImg);
+          }
+        }
+      };
+    }
+  });
+
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+});
+
+// Card Click handler (opens target in new tab)
+function handleCardClick(e, targetUrl) {
+  // Ignore clicks on internal action buttons
+  if (e.target.closest('.bcet-lt-action-btn') || e.target.closest('button')) {
+    return;
+  }
+  window.open(targetUrl, '_blank', 'noopener,noreferrer');
+}
+
+// Tab Switching
+function switchLinktreeTab(tabName) {
+  const panes = {
+    links: document.getElementById('pane-links'),
+    projects: document.getElementById('pane-projects'),
+    badges: document.getElementById('pane-badges')
+  };
+  const btns = {
+    links: document.getElementById('tab-btn-links'),
+    projects: document.getElementById('tab-btn-projects'),
+    badges: document.getElementById('tab-btn-badges')
+  };
+
+  Object.keys(panes).forEach(k => {
+    if (panes[k]) panes[k].style.display = (k === tabName) ? (k === 'links' ? 'flex' : 'grid') : 'none';
+    if (btns[k]) {
+      if (k === tabName) btns[k].classList.add('is-active');
+      else btns[k].classList.remove('is-active');
+    }
+  });
+
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// Live Search / Filter items
+function filterLinktreeItems() {
+  const query = (document.getElementById('lt-search-input')?.value || '').toLowerCase().trim();
+  const activeCards = document.querySelectorAll('.bcet-lt-preview-card, .bcet-lt-project-card, .bcet-lt-cert-card');
+
+  activeCards.forEach(card => {
+    const title = (card.getAttribute('data-title') || '').toLowerCase();
+    const domain = (card.getAttribute('data-domain') || '').toLowerCase();
+    const url = (card.getAttribute('data-url') || '').toLowerCase();
+    const text = card.textContent.toLowerCase();
+
+    if (!query || title.includes(query) || domain.includes(query) || url.includes(query) || text.includes(query)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+
+
+// Mobile QR Modal
+function openMobileQrModal() {
+  const modal = document.getElementById('mobile-qr-modal');
+  if (modal) modal.classList.add('is-open');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function closeMobileQrModal() {
+  const modal = document.getElementById('mobile-qr-modal');
+  if (modal) modal.classList.remove('is-open');
+}
+
+// Toast notification
+function showToast(text) {
+  const toast = document.getElementById('bcet-toast');
+  const toastText = document.getElementById('bcet-toast-text');
+  if (!toast) return;
+  if (toastText && text) toastText.textContent = text;
+  toast.classList.add('is-visible');
+  setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 2400);
+}
+
+// Copy single link
+function copyLink(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    showToast("URL copied to clipboard!");
+  }).catch(() => {
+    showToast("URL: " + url);
+  });
+}
+
+// Copy Handle
+function copyHandle(handle) {
+  navigator.clipboard.writeText(handle).then(() => {
+    showToast(handle + " copied to clipboard!");
+  }).catch(() => {
+    showToast(handle);
+  });
+}
+
+// Share Modal helpers
+function openShareModal() {
+  if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
+    triggerNativeShare();
+    return;
+  }
+  const modal = document.getElementById('share-modal');
+  if (modal) modal.classList.add('is-open');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function closeShareModal() {
+  const modal = document.getElementById('share-modal');
+  if (modal) modal.classList.remove('is-open');
+}
+
+function copyShareLink() {
+  const input = document.getElementById('share-link-input');
+  if (!input) return;
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    showToast("Profile link copied!");
+    closeShareModal();
+  });
+}
+
+function triggerNativeShare() {
+  const shareData = {
+    title: "{{ portfolio.display_name|escapejs }} - Links | BCETHub",
+    text: "Check out {{ portfolio.display_name|escapejs }} (@{{ profile_user.username|escapejs }}) on BCETHub!",
+    url: window.location.href,
+  };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else {
+    copyShareLink();
+  }
+}
+
+// Theme Toggle
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = current === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem('theme', next);
+  } catch (e) {}
+  showToast(next === 'light' ? "Switched to Light Mode" : "Switched to Dark Mode");
+}
+</script>
+
+{% endif %}
+
+<script src="{% static 'js/google-glow-border.js' %}?v=2.1"></script>
+ <script src="{% static 'js/main-script.js' %}"></script>
+
+</body>
+</html>

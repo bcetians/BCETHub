@@ -4,7 +4,8 @@ from .models import (
     MessTiming, DailyMessMenu, RoutineSlot, RoutineFile, Feedback, Section, 
     Course, CRProfile, Notes, NoteImage, Module, Subject, PYQ, 
     PYQImage, Assignment, Notice, Community, CommunityGroupType,
-    CommunityPost, CommunityPostImage, Holiday, StudentPortfolio
+    CommunityPost, CommunityPostImage, Holiday, StudentPortfolio,
+    StudentCertification, StudentProject, StudentEducation, StudentCustomLink
 )
 
 
@@ -173,10 +174,52 @@ class HolidayAdmin(admin.ModelAdmin):
     list_filter = ('holiday_start', 'holiday_end', 'is_class', 'is_mess')
     search_fields = ('title', 'dec')
 
+class StudentCertificationInline(admin.TabularInline):
+    model = StudentCertification
+    extra = 1
+
+class StudentProjectInline(admin.TabularInline):
+    model = StudentProject
+    extra = 1
+
+class StudentEducationInline(admin.TabularInline):
+    model = StudentEducation
+    extra = 1
+
+class StudentCustomLinkInline(admin.TabularInline):
+    model = StudentCustomLink
+    extra = 1
+
 # StudentPortfolio admin register
 @admin.register(StudentPortfolio)
 class StudentPortfolioAdmin(admin.ModelAdmin):
-    list_display = ('user', 'full_name', 'batch_year', 'department', 'is_public', 'is_block', 'is_bluetick', 'created_at')
-    list_filter = ('is_public', 'is_block', 'is_bluetick', 'batch_year', 'department', 'created_at')
-    search_fields = ('user__username', 'user__email', 'full_name', 'headline', 'skills', 'bio')
-    list_editable = ('is_public', 'is_block', 'is_bluetick')
+    list_display = ('user', 'full_name', 'admission_year', 'department', 'is_public', 'is_block', 'is_cr', 'is_bluetick', 'created_at')
+    list_filter = ('is_public', 'is_block', 'is_cr', 'is_bluetick', 'batch_year', 'department', 'created_at')
+    search_fields = ('user__username', 'user__email', 'full_name', 'headline', 'skills', 'hobbies', 'bio')
+    list_editable = ('is_public', 'is_block', 'is_cr', 'is_bluetick')
+    inlines = [StudentEducationInline, StudentProjectInline, StudentCertificationInline, StudentCustomLinkInline]
+
+@admin.register(StudentCertification)
+class StudentCertificationAdmin(admin.ModelAdmin):
+    list_display = ('name', 'issuing_organization', 'profile', 'issue_date', 'expiration_date')
+    search_fields = ('name', 'issuing_organization', 'profile__user__username')
+    list_filter = ('issuing_organization', 'issue_date')
+
+@admin.register(StudentProject)
+class StudentProjectAdmin(admin.ModelAdmin):
+    list_display = ('title', 'profile', 'is_current', 'start_date', 'end_date')
+    search_fields = ('title', 'description', 'skills_used', 'profile__user__username')
+    list_filter = ('is_current', 'start_date')
+
+@admin.register(StudentEducation)
+class StudentEducationAdmin(admin.ModelAdmin):
+    list_display = ('institution', 'degree', 'field_of_study', 'profile', 'start_year', 'end_year')
+    search_fields = ('institution', 'degree', 'field_of_study', 'profile__user__username')
+    list_filter = ('start_year', 'end_year')
+
+@admin.register(StudentCustomLink)
+class StudentCustomLinkAdmin(admin.ModelAdmin):
+    list_display = ('title', 'url', 'profile', 'icon_name', 'order', 'is_active', 'click_count')
+    search_fields = ('title', 'url', 'profile__user__username')
+    list_filter = ('is_active', 'icon_name')
+    list_editable = ('order', 'is_active')

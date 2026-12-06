@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
 {% if community.group_logo %}
-<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ community.group_logo.url }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if community.group_logo %}{{ community.group_logo.url }}{% else %}{% static 'img/defult.jpeg' %}{% endif %}">
 {% endif %}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ community.group_name }} - BCETHub">
@@ -195,7 +195,7 @@
         overflow: hidden;
         border: 1px solid var(--border-color);
         border-bottom: none;
-        background-color: #0f172a;
+        background-color: var(--text-primary)
     }
 
     .bcet-portfolio-banner::after {
@@ -957,19 +957,13 @@
                 {% if community.group_logo %}
                     <img src="{{ community.group_logo.url }}"
                         alt="{{ community.group_name }}"
+                        id="profile-pop"
                         onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-
-                    <span class="bcet-avatar-placeholder" style="display: none;">
-                        {% with name_list=community.group_name.split %}
-                            {{ name_list.0|slice:":1"|upper }}{{ name_list.1|slice:":1"|upper }}
-                        {% endwith %}
-                    </span>
-                {% else %}
-                    <span class="bcet-avatar-placeholder">
-                        {% with name_list=community.group_name.split %}
-                            {{ name_list.0|slice:":1"|upper }}{{ name_list.1|slice:":1"|upper }}
-                        {% endwith %}
-                    </span>
+                    {% else %}
+                    <img src="{% static 'img/defult.jpeg' %}"
+                            alt="{{ community.group_name }}"
+                            id="profile-pop"
+                            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
                 {% endif %}
 
                 {% if is_owner %}
@@ -1016,7 +1010,7 @@
                 </span>
             </div>
             <div class="bcet-meta-row">
-                <span class="bcet-handle">@{{ community.username }}{% if community.is_bluetick %}<i data-lucide="badge-check" style="color: #0095FF; width: 16px; height: 16px; margin-left: 2px; vertical-align: middle;"></i>{% endif %}</span>
+                <span class="bcet-handle">@{{ community.username }}{% if community.is_bluetick %}<span id="blue-tick" class="blue-tick-club"><i data-lucide="badge-check"></i></span>{% endif %}</span>
             </div>
             <p class="bcet-headline">
                 {{ community.group_dec|default:"Welcome to our official BCET campus club. Follow our latest updates, activities, and events below." }}

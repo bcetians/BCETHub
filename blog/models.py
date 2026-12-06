@@ -4,6 +4,7 @@ from django.utils.text import slugify
 from django.conf import settings
 import os
 import shutil
+# from core.storage import RoutineLocalStorage
 
 class Course(models.Model):
     name = models.CharField(max_length=100, help_text="e.g. B.Tech, M.Tech, MBA")
@@ -474,9 +475,19 @@ class Notice(models.Model):
 
 
 class RoutineFile(models.Model):
-    title = models.CharField(max_length=150, default="Class Routine Timetable (CSV/Excel)")
+    title = models.CharField(
+        max_length=150,
+        default="Class Routine Timetable (CSV/Excel)"
+    )
+    # file = models.FileField(
+    #     storage=RoutineLocalStorage(),
+    #     upload_to="",
+    #     help_text="Upload CSV file for Class Routine"
+    # )
+    
     file = models.FileField(upload_to='routine/', help_text="Upload CSV file for Class Routine")
-    is_active = models.BooleanField(default=True, help_text="Set as active routine CSV file")
+        
+    is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -488,15 +499,17 @@ class RoutineFile(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        if self.file and os.path.exists(self.file.path):
-            dest_media = os.path.join(settings.MEDIA_ROOT, 'routine', 'routine.csv')
-            os.makedirs(os.path.dirname(dest_media), exist_ok=True)
-            if os.path.abspath(self.file.path) != os.path.abspath(dest_media):
-                shutil.copy(self.file.path, dest_media)
-            
-            dest_static = os.path.join(settings.BASE_DIR, 'static', 'data', 'routine.csv')
-            os.makedirs(os.path.dirname(dest_static), exist_ok=True)
-            shutil.copy(self.file.path, dest_static)
+
+        if self.file and self.file.name:
+            source_path = self.file.path
+            destination = os.path.join(
+                settings.BASE_DIR, "static", "data", "routine.csv"
+            )
+
+            os.makedirs(os.path.dirname(destination), exist_ok=True)
+
+            if os.path.abspath(source_path) != os.path.abspath(destination):
+                shutil.copy2(source_path, destination)
 
 # group type model
 class CommunityGroupType(models.Model):
@@ -779,9 +792,11 @@ class StudentPortfolio(models.Model):
     dob = models.DateField(blank=True, null=True)
     headline = models.CharField(max_length=220, blank=True, null=True, help_text="Tagline e.g. Full Stack Developer | GDG Member")
     batch_year = models.CharField(max_length=10, blank=True, null=True)
+    section = models.CharField(max_length=50, blank=True, null=True, help_text="Class Section e.g. CSE - A, CSE - B, AIML")
     department = models.CharField(max_length=120, blank=True, null=True, help_text="Department / Branch e.g. Computer Science & Engineering")
     bio = models.TextField(blank=True, null=True)
     skills = models.TextField(blank=True, null=True, help_text="Comma-separated skills e.g. Python, Django, React, Git")
+    hobbies = models.TextField(blank=True, null=True, help_text="Comma-separated hobbies e.g. Photography, Chess, Cricket, Reading")
 
     profile_pic = models.ImageField(
         upload_to='portfolios/profiles/',
@@ -815,6 +830,7 @@ class StudentPortfolio(models.Model):
     is_bluetick = models.BooleanField(default=False)
     is_public = models.BooleanField(default=True)
     is_block = models.BooleanField(default=False)
+    is_cr = models.BooleanField(default=False)
 
     # Social links
     instagram = models.CharField(max_length=2000, blank=True, null=True)
@@ -838,6 +854,12 @@ class StudentPortfolio(models.Model):
         if not self.skills:
             return []
         return [s.strip() for s in self.skills.split(',') if s.strip()]
+
+    @property
+    def hobbies_list(self):
+        if not self.hobbies:
+            return []
+        return [h.strip() for h in self.hobbies.split(',') if h.strip()]
 
     @property
     def is_academic_setup(self):
@@ -982,6 +1004,26 @@ class StudentPortfolio(models.Model):
         return f"https://x.com/{val}"
 
     @property
+    def has_any_links(self):
+        if bool(self.resume):
+            return True
+        if bool(self.github and self.github.strip()):
+            return True
+        if bool(self.linkedin and self.linkedin.strip()):
+            return True
+        if bool(self.website and self.website.strip()):
+            return True
+        if bool(self.instagram and self.instagram.strip()):
+            return True
+        if bool(self.facebook and self.facebook.strip()):
+            return True
+        if bool(self.twitter and self.twitter.strip()):
+            return True
+        if hasattr(self, 'custom_links') and self.custom_links.filter(is_active=True).exists():
+            return True
+        return False
+
+    @property
     def facebook_url(self):
         if not self.facebook:
             return ''
@@ -992,3 +1034,100 @@ class StudentPortfolio(models.Model):
 
     def __str__(self):
         return f"@{self.user.username} - {self.display_name} ({self.calculated_academic_year or self.batch_year})"
+
+class StudentCertification(models.Model):
+    profile = models.ForeignKey(
+        StudentPortfolio,
+        on_delete=models.CASCADE,
+        related_name='certifications'
+    )
+    name = models.CharField(max_length=200, help_text="Certification name")
+    issuing_organization = models.CharField(max_length=150, help_text="Issuing organization e.g. Coursera, AWS, HackerRank")
+    issue_date = models.DateField(blank=True, null=True)
+    expiration_date = models.DateField(blank=True, null=True)
+    credential_id = models.CharField(max_length=150, blank=True, null=True, help_text="Credential ID")
+    credential_url = models.URLField(max_length=2000, blank=True, null=True, help_text="Verification URL")
+    media = models.FileField(upload_to='portfolios/certificates/', blank=True, null=True, help_text="Certificate document or image")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-issue_date', '-id']
+
+    def __str__(self):
+        return f"{self.name} - {self.issuing_organization} (@{self.profile.user.username})"
+
+# Alias for backwards-compatibility
+StudetCertificateBadge = StudentCertification
+
+# Student Project model
+class StudentProject(models.Model):
+    profile = models.ForeignKey(
+        StudentPortfolio,
+        on_delete=models.CASCADE,
+        related_name='projects'
+    )
+    title = models.CharField(max_length=200, help_text="Project title")
+    description = models.TextField(blank=True, null=True, help_text="Project description")
+    skills_used = models.CharField(max_length=300, blank=True, null=True, help_text="Comma-separated technologies e.g. Django, React, PostgreSQL")
+    project_url = models.URLField(max_length=2000, blank=True, null=True, help_text="Live project URL")
+    github_url = models.URLField(max_length=2000, blank=True, null=True, help_text="GitHub repository URL")
+    start_date = models.DateField(blank=True, null=True)
+    end_date = models.DateField(blank=True, null=True)
+    is_current = models.BooleanField(default=False, help_text="Ongoing project")
+    media = models.ImageField(upload_to='portfolios/projects/', blank=True, null=True, help_text="Project banner or screenshot")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_current', '-end_date', '-start_date', '-id']
+
+    @property
+    def skills_list(self):
+        if not self.skills_used:
+            return []
+        return [s.strip() for s in self.skills_used.split(',') if s.strip()]
+
+    def __str__(self):
+        return f"{self.title} (@{self.profile.user.username})"
+
+# Student Education model
+class StudentEducation(models.Model):
+    profile = models.ForeignKey(
+        StudentPortfolio,
+        on_delete=models.CASCADE,
+        related_name='educations'
+    )
+    institution = models.CharField(max_length=200, help_text="School / College / University name")
+    degree = models.CharField(max_length=150, blank=True, null=True, help_text="Degree or certificate e.g. B.Tech, 12th Standard")
+    field_of_study = models.CharField(max_length=150, blank=True, null=True, help_text="Major / Branch e.g. Computer Science, Science")
+    start_year = models.PositiveIntegerField(blank=True, null=True, help_text="Start year e.g. 2022")
+    end_year = models.PositiveIntegerField(blank=True, null=True, help_text="End year e.g. 2026")
+    grade_or_cgpa = models.CharField(max_length=50, blank=True, null=True, help_text="e.g. 8.6 CGPA, 90%")
+    description = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-end_year', '-start_year', '-id']
+
+    def __str__(self):
+        return f"{self.degree or 'Education'} at {self.institution} (@{self.profile.user.username})"
+
+# Student Custom Link model
+class StudentCustomLink(models.Model):
+    profile = models.ForeignKey(
+        StudentPortfolio,
+        on_delete=models.CASCADE,
+        related_name='custom_links'
+    )
+    title = models.CharField(max_length=150, help_text="Display title e.g. LeetCode, Research Paper, Behance")
+    url = models.URLField(max_length=2000, help_text="Target URL")
+    icon_name = models.CharField(max_length=50, default='link', blank=True, null=True, help_text="Lucide icon name (e.g. link, globe, github, code-2, book-open, share-2)")
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    click_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.title} (@{self.profile.user.username})"

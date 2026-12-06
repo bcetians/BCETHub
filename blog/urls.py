@@ -3,7 +3,6 @@ from . import views
 
 urlpatterns = [
     path('', views.home, name="home"),
-    path('greetings/', views.get_greeting, name="greetings"),
     path('live-search', views.live_search, name="live_search"),
     path('live-search/', views.live_search, name="live_search_slash"),
     path('search', views.search, name="search"),
@@ -58,7 +57,29 @@ urlpatterns = [
     path('profile/<str:username>', views.student_portfolio_profile, name='student_portfolio_profile_alt'),
     path('profile/<str:username>/edit/', views.student_portfolio_edit, name='student_portfolio_edit'),
     path('profile/<str:username>/edit', views.student_portfolio_edit, name='student_portfolio_edit_alt'),
+    path('profile/<str:username>/linktree/', views.student_portfolio_linktree, name='student_portfolio_linktree'),
+    path('profile/<str:username>/linktree', views.student_portfolio_linktree, name='student_portfolio_linktree_alt'),
+    path('profile/<str:username>/linktree/<int:link_id>/click/', views.student_portfolio_linktree_click, name='student_portfolio_linktree_click'),
+    
+    # Portfolio items (Add / Edit / Delete)
+    path('profile/<str:username>/education/save/', views.student_portfolio_education_save, name='student_portfolio_education_save'),
+    path('profile/<str:username>/education/<int:item_id>/save/', views.student_portfolio_education_save, name='student_portfolio_education_edit'),
+    path('profile/<str:username>/education/<int:item_id>/delete/', views.student_portfolio_education_delete, name='student_portfolio_education_delete'),
+
+    path('profile/<str:username>/project/save/', views.student_portfolio_project_save, name='student_portfolio_project_save'),
+    path('profile/<str:username>/project/<int:item_id>/save/', views.student_portfolio_project_save, name='student_portfolio_project_edit'),
+    path('profile/<str:username>/project/<int:item_id>/delete/', views.student_portfolio_project_delete, name='student_portfolio_project_delete'),
+
+    path('profile/<str:username>/certification/save/', views.student_portfolio_certification_save, name='student_portfolio_certification_save'),
+    path('profile/<str:username>/certification/<int:item_id>/save/', views.student_portfolio_certification_save, name='student_portfolio_certification_edit'),
+    path('profile/<str:username>/certification/<int:item_id>/delete/', views.student_portfolio_certification_delete, name='student_portfolio_certification_delete'),
+
+    path('profile/<str:username>/custom-link/save/', views.student_portfolio_custom_link_save, name='student_portfolio_custom_link_save'),
+    path('profile/<str:username>/custom-link/<int:item_id>/save/', views.student_portfolio_custom_link_save, name='student_portfolio_custom_link_edit'),
+    path('profile/<str:username>/custom-link/<int:item_id>/delete/', views.student_portfolio_custom_link_delete, name='student_portfolio_custom_link_delete'),
+
     path('change-password/', views.change_password, name='change_password'),
     path('change-password', views.change_password, name='change_password_alt'),
-    path("birthday-countdown/<str:dob>/<str:username>/", views.birthday_countdown, name="birthday_countdown"),
+
+    path('p/<str:api_key>/<str:username>/', views.api_portfolio_data, name='api_portfolio_data'),
 ]

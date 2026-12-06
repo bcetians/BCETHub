@@ -3,54 +3,132 @@
 
 {% block title %}BCET Hub - Home{% endblock %}
 
-{% block content %}
-
-<!-- Greeting bar -->
-    <div class="bcet-greeting-banner" style="margin-bottom: 14px; padding: 10px 16px;">
-        <div
-            class="bcet-greeting-status"
-            hx-get="{% url 'greetings' %}"
-            hx-trigger="load"
-            hx-target="#output-div"
-            hx-swap="innerHTML"
-            >
-            <strong id="output-div">Good Morning, <span>{% if request.user.username %}@{{ request.user.username }}{% else %}BCETians{% endif %}</span></strong>
-        </div>
-    </div>
-
-{% include 'blog/includes/notice.html' %}
-
+{% block style %}
 <style>
     .bcet-greeting-banner {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 14px 20px;
-        background-color: var(--card-bg);
+        padding: 12px 18px;
+        margin-bottom: 14px;
+        background: var(--card-bg);
         border: 1px solid var(--border-color);
         border-radius: 14px;
-        margin-bottom: 22px;
-        gap: 16px;
-        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.25s ease, 
+                    transform 0.25s ease;
+    }
+
+    .bcet-greeting-banner::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(
+            180deg,
+            #f59e0b,
+            #fbbf24
+        );
+        border-radius: 14px 0 0 14px;
+    }
+
+    .bcet-greeting-banner:hover {
+        border-color: var(--border-color);
     }
 
     .bcet-greeting-status {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        flex-direction: column;
+        align-items: start;
+        min-width: 0;
+        width: 100%;
     }
 
     .bcet-greeting-status strong {
         display: block;
-        font-size: 13.5px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.6;
         color: var(--text-primary);
+        letter-spacing: 0.1px;
     }
 
     .bcet-greeting-status span {
-        font-size: 14.5px;
         color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 500;
+        margin-left: 3px;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .bcet-greeting-status span a {
+        color: var(--text-muted);
+        text-decoration: none;
+
+    }
+
+    .bcet-greeting-status span a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+        .bcet-greeting-banner {
+            padding: 10px 14px;
+            border-radius: 12px;
+        }
+
+        .bcet-greeting-status strong {
+            font-size: 13px;
+        }
+
+        .bcet-greeting-status span {
+            font-size: 13px;
+        }
+    }
+
+
+    .highlight-user-batch {
+        border-color: #0284c7 !important;
+        background: rgba(2, 132, 199, 0.08) !important;
     }
 </style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Greeting bar -->
+<div class="bcet-greeting-banner">
+    <div class="bcet-greeting-status">
+            <strong>
+                {{ emoji }} {{ greeting }},
+                <span>
+                    {% if request.user.is_authenticated %}
+                        {% if request.user.community_profile %}
+                            <a href="{% url 'community_page' username=request.user.username %}">@{{ request.user.username }}</a>
+                            {% if request.user.community_profile.is_bluetick %}
+                                <span id="blue-tick" class="blue-tick-club"><i data-lucide="badge-check"></i></span>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'student_portfolio_profile' username=request.user.username %}">@{{ request.user.username }}</a>
+                                {% if request.user.student_portfolio.is_bluetick %}
+                                    <span id="blue-tick" class="blue-tick-user"><i data-lucide="badge-check"></i></span>
+                                {% endif %}
+                        {% endif %}
+                    {% else %}
+                        BCETians
+                    {% endif %}
+                </span>!
+            </strong>
+            <p>{{ message }}</p>
+    </div>
+</div>
+
+
+{% include 'blog/includes/notice.html' %}
 
 <div class="home-wrapper">
     <!-- Today Highlights Container -->
@@ -86,11 +164,11 @@
                         </div>
 
                         <div class="timings-dual-row">
-                            <div class="timing-badge-item">
+                            <div class="timing-badge-item {% if user_year_group == '1_2' and request.user.is_authenticated %}highlight-user-batch{% endif %}">
                                 <span class="year-label">1st & 2nd Year:</span>
                                 <span class="time-value">{{ displayed_meal.time_1_2 }}</span>
                             </div>
-                            <div class="timing-badge-item">
+                            <div class="timing-badge-item {% if user_year_group == '3_4' and request.user.is_authenticated %}highlight-user-batch{% endif %}">
                                 <span class="year-label">3rd & 4th Year:</span>
                                 <span class="time-value">{{ displayed_meal.time_3_4 }}</span>
                             </div>
@@ -163,7 +241,9 @@
                     <div class="header-left">
                         <div>
                             <h3>Today's Class Routine & Live Tracker</h3>
-                            <span class="day-tag">{{ today_day_name }} Routine</span>
+                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px;">
+                                <span class="day-tag">{{ today_day_name }} Routine</span>
+                            </div>
                         </div>
                     </div>
 
@@ -205,7 +285,7 @@
                                     {% for item in evaluated_routine %}
                                         <tr class="slot-row status-row-{{ item.status|lower }}">
                                             <td><span class="slot-num-pill">{{ item.slot_number_display }}</span></td>
-                                            <td class="time-cell">{{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}</td>
+                                            <td class="time-cell">{% if item.time_display %}{{ item.time_display }}{% else %}{{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}{% endif %}</td>
                                             <td><span class="code-badge">{{ item.subject_code }}</span></td>
                                             <td class="sub-name-cell">{{ item.subject_name }}</td>
                                             <td class="fac-cell">
