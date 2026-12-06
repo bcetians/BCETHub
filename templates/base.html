@@ -21,14 +21,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-
-    <link rel="stylesheet" href="{% static 'css/main-style.css' %}?v=2.6">
+    
+    <link rel="stylesheet" href="{% static 'css/main-style.css' %}?v=2.9">
 
     <script src="https://unpkg.com/htmx.org@2.0.6"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+    />
 
     <link rel="manifest" href="{% static 'pwaj/manifest.json' %}">
     <meta name="theme-color" content="#1e293b">
+    
+    <script src="{% static 'js/google-glow-border.js' %}"></script>
+    
+    {% block style %}
+    <!-- Style -->
+    {% endblock %}
     <style>
     .google-glow-border {
         --glow-angle: 0deg;
@@ -51,7 +61,7 @@
         transform 0.25s cubic-bezier(0.38, 0.72, 0, 1);
         }
 
-        .google-glow-border::before {
+    .google-glow-border::before {
         content: "";
 
         position: absolute;
@@ -112,34 +122,34 @@
         opacity 250ms cubic-bezier(0.38, 0.72, 0, 1);
         }
 
-        .google-glow-border.is-glowing {
+    .google-glow-border.is-glowing {
         border-color: transparent !important;
         }
 
-        .google-glow-border.is-glowing::before {
+    .google-glow-border.is-glowing::before {
         opacity: 1;
         }
 
-        .google-glow-border.is-locked {
+    .google-glow-border.is-locked {
         border-color: transparent !important;
         }
 
-        .google-glow-border.is-locked::before {
+    .google-glow-border.is-locked::before {
         opacity: 1;
         }
 
-        .google-glow-border > * {
+    .google-glow-border > * {
         position: relative;
         z-index: 2;
         }
 
-        @media (hover: hover) and (pointer: fine) {
+    @media (hover: hover) and (pointer: fine) {
         .google-glow-border:hover {
         border-color: transparent;
         }
         }
 
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
         .google-glow-border::before {
         transition: none;
         }
@@ -227,7 +237,9 @@
     </div>
     {% endif %}
 
+    {% block navbar %}
     {% include 'includes/navbar.html' %}
+    {% endblock %}
 
     <main>
         {% include 'pwa.html' %}
@@ -284,7 +296,9 @@
         </div>
     {% endif %}
 
+    {% block footer %}
     {% include 'includes/footer.html' %}
+    {% endblock %}
 
     <!-- <script src="{% static 'js/main-script.js' %}"></script> -->
 
@@ -368,9 +382,8 @@
             }
         }
     </script>
-
-    <script src="{% static 'js/google-glow-border.js' %}"></script>
     <script src="{% static 'js/offline-routine-sync.js' %}"></script>
+    <script src="{% static 'js/icons_.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 

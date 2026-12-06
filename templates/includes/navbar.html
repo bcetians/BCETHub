@@ -58,7 +58,7 @@
 
             
         {% if request.user.is_authenticated %}
-            <a href="{% url 'student_portfolio_profile' username=request.user.username %}"
+            <a href="{% if request.user.community_profile %}{% url 'community_page' username=request.user.username %}{% else %}{% url 'student_portfolio_profile' username=request.user.username %}{% endif %}"
                 class="nav-item {% if request.resolver_match.url_name == 'student_portfolio_profile' %}active{% endif %}"
                 title="Profile">
 
@@ -81,7 +81,6 @@
                         class="nav-profile-pic {% if request.resolver_match.url_name == 'student_portfolio_profile' %}active{% endif %}"
                     >
                 {% endif %}
-                <span>@{{ request.user.username }}</span>
             </a>
         {% else %}
             <a href="{% url 'student_login' %}"
