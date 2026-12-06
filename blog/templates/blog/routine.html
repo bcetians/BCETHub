@@ -82,7 +82,7 @@
                             {% for item in evaluated_slots %}
                                 <tr class="slot-row status-row-{{ item.status|lower }}">
                                     <td><span class="slot-num-pill">{{ item.slot_number_display }}</span></td>
-                                    <td class="time-cell">{{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}</td>
+                                    <td class="time-cell">{% if item.time_display %}{{ item.time_display }}{% else %}{{ item.start_time|time:"h:i A" }} - {{ item.end_time|time:"h:i A" }}{% endif %}</td>
                                     <td><span class="code-badge">{{ item.subject_code }}</span></td>
                                     <td class="sub-name-cell">{{ item.subject_name }}</td>
                                     <td class="fac-cell">

@@ -1,592 +1,1291 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'base.html' %} {% load static %} {% block title %}{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - Portfolio{% endblock %}
 
-{% block title %}{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - Portfolio{% endblock %}
-
-<!-- Post meta tags -->
+<!-- Meta tags -->
 {% block meta %}
-<meta name="description" content="{{ portfolio.bio|striptags|truncatewords:25 }}">
-<meta property="og:site_name" content="BCETHub">
-<meta property="og:title" content="{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - BCETHub">
-<meta property="og:description" content="{{ portfolio.bio|striptags|truncatewords:25 }}">
-<meta property="og:type" content="article">
-<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta
+  name="description"
+  content="{% if portfolio.bio %}{{ portfolio.bio|striptags|truncatewords:25 }}{% elif portfolio.headline %}{{ portfolio.headline }}{% else %}Student at BCET. Click to explore portfolio, skills, projects, and connect links.{% endif %}"
+/>
+<meta property="og:site_name" content="BCETHub" />
+<meta
+  property="og:title"
+  content="{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - Portfolio"
+/>
+<meta
+  property="og:description"
+  content="{% if portfolio.bio %}{{ portfolio.bio|striptags|truncatewords:25 }}{% elif portfolio.headline %}{{ portfolio.headline }}{% else %}Student at BCET. Click to explore portfolio, skills, projects, and connect links.{% endif %}"
+/>
+<meta property="og:type" content="article" />
+<meta property="og:url" content="{{ request.build_absolute_uri }}" />
 {% if portfolio.profile_pic %}
-<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ portfolio.profile_pic.url }}">
+<meta
+  property="og:image"
+  content="{{ request.scheme }}://{{ request.get_host }}{% if portfolio.profile_pic %}{{ portfolio.profile_pic.url }}{% else %}{% static 'img/defult.jpeg' %}{% endif %}"
+/>
 {% endif %}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - BCETHub">
-<meta name="twitter:description" content="{{ portfolio.bio|striptags|truncatewords:25 }}">
+<meta name="twitter:card" content="summary_large_image" />
+<meta
+  name="twitter:title"
+  content="{% if portfolio.display_name %}{{ portfolio.display_name }}{% else %}@{{ profile_user.username }}{% endif %} - Portfolio"
+/>
+<meta
+  name="twitter:description"
+  content="{% if portfolio.bio %}{{ portfolio.bio|striptags|truncatewords:25 }}{% else %}Student at BCET. Click to explore portfolio, skills, projects, and connect links.{% endif %}"
+/>
 {% if portfolio.profile_pic %}
-<meta property="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ portfolio.profile_pic.url }}">
-{% endif %}
-{% endblock %}
-
-{% block content %}
-{% if is_blocked_locked %}
+<meta
+  property="twitter:image"
+  content="{{ request.scheme }}://{{ request.get_host }}{% if portfolio.profile_pic %}{{ portfolio.profile_pic.url }}{% else %}{% static 'img/defult.jpeg' %}{% endif %}"
+/>
+{% endif %} {% endblock %} {% block content %} {% if is_blocked_locked %}
 <!-- Blocked profile notice -->
-<div class="bcet-portfolio-container" style="max-width: 540px; margin-top: 50px;">
-    <div class="bcet-portfolio-card" style="text-align: center; padding: 48px 24px;">
-        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: center; color: #ef4444;">
-            <i data-lucide="ban" style="width: 32px; height: 32px;"></i>
-        </div>
-        <h2 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0;">This Profile is Blocked</h2>
-        <p style="font-size: 14px; color: var(--text-muted); margin: 0 0 24px 0; line-height: 1.5;">
-            This profile is currently blocked and is only accessible to the account owner.
-        </p>
-        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <a href="{% url 'community' %}" class="bcet-btn-primary">
-                <i data-lucide="users"></i>
-                <span>Explore Community</span>
-            </a>
-            <a href="{% url 'home' %}" class="bcet-btn-outline">
-                <i data-lucide="home"></i>
-                <span>Home</span>
-            </a>
-        </div>
+<div
+  class="bcet-portfolio-container"
+  style="max-width: 540px; margin-top: 50px"
+>
+  <div
+    class="bcet-portfolio-card"
+    style="text-align: center; padding: 48px 24px"
+  >
+    <div
+      style="
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+      "
+    >
+      <i data-lucide="ban" style="width: 32px; height: 32px"></i>
     </div>
+    <h2
+      style="
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 8px 0;
+      "
+    >
+      This Profile is Blocked
+    </h2>
+    <p
+      style="
+        font-size: 14px;
+        color: var(--text-muted);
+        margin: 0 0 24px 0;
+        line-height: 1.5;
+      "
+    >
+      This profile is currently blocked and is only accessible to the account
+      owner.
+    </p>
+    <div
+      style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap"
+    >
+      <a href="{% url 'community' %}" class="bcet-btn-primary">
+        <i data-lucide="users"></i>
+        <span>Explore Community</span>
+      </a>
+      <a href="{% url 'home' %}" class="bcet-btn-outline">
+        <i data-lucide="home"></i>
+        <span>Home</span>
+      </a>
+    </div>
+  </div>
 </div>
 {% elif is_private_locked %}
 <!-- Private profile notice -->
-<div class="bcet-portfolio-container" style="max-width: 540px; margin-top: 50px;">
-    <div class="bcet-portfolio-card" style="text-align: center; padding: 48px 24px;">
-        <div style="width: 70px; height: 70px; margin: 0 auto 16px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: center; color: #ef4444;">
-            <i data-lucide="lock" style="width: 32px; height: 32px;"></i>
-        </div>
-        <h2 style="font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0;">This Profile is Private</h2>
-        <p style="font-size: 14px; color: var(--text-muted); margin: 0 0 24px 0; line-height: 1.5;">
-            The student <strong>@{{ profile_user.username }}</strong> has set their portfolio to private mode. Only the account owner can view this page.
-        </p>
-        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <a href="{% url 'community' %}" class="bcet-btn-primary">
-                <i data-lucide="users"></i>
-                <span>Explore Community</span>
-            </a>
-            <a href="{% url 'home' %}" class="bcet-btn-outline">
-                <i data-lucide="home"></i>
-                <span>Home</span>
-            </a>
-        </div>
+<div
+  class="bcet-portfolio-container"
+  style="max-width: 540px; margin-top: 50px"
+>
+  <div
+    class="bcet-portfolio-card"
+    style="text-align: center; padding: 48px 24px"
+  >
+    <div
+      style="
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+      "
+    >
+      <i data-lucide="lock" style="width: 32px; height: 32px"></i>
     </div>
+    <h2
+      style="
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 8px 0;
+      "
+    >
+      This Profile is Private
+    </h2>
+    <p
+      style="
+        font-size: 14px;
+        color: var(--text-muted);
+        margin: 0 0 24px 0;
+        line-height: 1.5;
+      "
+    >
+      The student <strong>@{{ profile_user.username }}</strong> has set their
+      portfolio to private mode. Only the account owner can view this page.
+    </p>
+    <div
+      style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap"
+    >
+      <a href="{% url 'community' %}" class="bcet-btn-primary">
+        <i data-lucide="users"></i>
+        <span>Explore Community</span>
+      </a>
+      <a href="{% url 'home' %}" class="bcet-btn-outline">
+        <i data-lucide="home"></i>
+        <span>Home</span>
+      </a>
+    </div>
+  </div>
 </div>
 {% else %}
 <div class="bcet-portfolio-container">
-
-    <!-- Cover banner -->
-    <div class="bcet-portfolio-banner">
-        {% if portfolio.banner %}
-            <img src="{{ portfolio.banner.url }}" alt="{{ portfolio.display_name }} Banner" class="bcet-banner-img">
-        {% elif portfolio.profile_pic %}
-            <img src="{{ portfolio.profile_pic.url }}" alt="{{ portfolio.display_name }} Banner" class="bcet-banner-img-profile">
-        {% else %}
-            <div class="bcet-banner-fallback">
-                <div class="bcet-banner-pattern"></div>
-            </div>
-        {% endif %}
-
-        {% if is_owner %}
-            <a href="{% url 'student_portfolio_edit' username=profile_user.username %}" class="bcet-banner-edit-btn" title="Edit Portfolio & Banner">
-                <i data-lucide="camera"></i>
-                <span>Edit Banner</span>
-            </a>
-        {% endif %}
+  <!-- Cover banner -->
+  <div class="bcet-portfolio-banner">
+    {% if portfolio.banner %}
+    <img
+      src="{{ portfolio.banner.url }}"
+      alt="{{ portfolio.display_name }} Banner"
+      class="bcet-banner-img"
+    />
+    {% elif portfolio.profile_pic %}
+    <img
+      src="{{ portfolio.profile_pic.url }}"
+      alt="{{ portfolio.display_name }} Banner"
+      class="bcet-banner-img-profile"
+    />
+    {% else %}
+    <div class="bcet-banner-fallback">
+      <div class="bcet-banner-pattern"></div>
     </div>
+    {% endif %} {% if is_owner %}
+    <a
+      href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=images"
+      class="bcet-banner-edit-btn"
+      title="Edit Cover Banner"
+    >
+      <i data-lucide="camera"></i>
+      <span>Edit Banner</span>
+    </a>
+    {% endif %}
+  </div>
 
-    <!-- Header card -->
-    <div class="bcet-portfolio-card bcet-header-card">
-        <div class="bcet-profile-top-row">
-            <!-- Profile avatar -->
-            <div class="bcet-avatar-wrapper {% if portfolio.is_bluetick and portfolio.profile_pic.url %}bcet-avatar-wrapper-bluetick{% else %}bcet-avatar-wrapper-border{% endif %}">
-            <!-- <div class="bcet-avatar-wrapper bcet-avatar-wrapper-border"> -->
-                {% if portfolio.profile_pic %}
-                    <img src="{{ portfolio.profile_pic.url }}" alt="{{ portfolio.display_name }}" class="bcet-avatar-img {% if portfolio.is_bluetick and portfolio.profile_pic.url %}bcet-avatar-img-bluetick{% endif %}">
-                {% else %}
-                    <img src="{% static 'img/defult.jpeg' %}" alt="{{ portfolio.display_name }}" class="bcet-avatar-img">
-                    <!-- <div class="bcet-avatar-placeholder">
+  <!-- Header card -->
+  <div class="bcet-portfolio-card bcet-header-card">
+    <div class="bcet-profile-top-row">
+      <!-- Profile avatar -->
+      <div
+        class="bcet-avatar-wrapper {% if portfolio.is_bluetick and portfolio.profile_pic.url %}bcet-avatar-wrapper-bluetick{% else %}bcet-avatar-wrapper-border{% endif %}"
+      >
+        <!-- <div class="bcet-avatar-wrapper bcet-avatar-wrapper-border"> -->
+        {% if portfolio.profile_pic %}
+        <img
+          src="{{ portfolio.profile_pic.url }}"
+          alt="{{ portfolio.display_name }}"
+          class="bcet-avatar-img {% if portfolio.is_bluetick and portfolio.profile_pic.url %}bcet-avatar-img-bluetick{% endif %}"
+          id="profile-pop"
+          />
+        {% else %}
+        <img
+          src="{% static 'img/defult.jpeg' %}"
+          alt="{{ portfolio.display_name }}"
+          class="bcet-avatar-img"
+          id="profile-pop"
+          />
+        <!-- <div class="bcet-avatar-placeholder">
                         {{ profile_user.username|slice:":2"|upper }}
                     </div> -->
-                {% endif %}
-
-                {% if is_owner %}
-                    <a href="{% url 'student_portfolio_edit' username=profile_user.username %}" class="bcet-avatar-edit-badge" title="Change Profile Picture">
-                        <i data-lucide="pencil"></i>
-                    </a>
-                {% endif %}
-            </div>
-
-            <!-- Profile actions -->
-            <div class="bcet-header-actions">
-                {% if is_owner %}
-                    <a href="{% url 'student_logout' %}" class="bcet-btn-outline-danger" title="Logout">
-                        <i data-lucide="log-out"></i>
-                        <span>Logout</span>
-                    </a>
-                {% endif %}
-                {% if portfolio.resume %}
-                    <a href="{{ portfolio.resume.url }}" target="_blank" rel="noopener noreferrer" class="bcet-btn-outline" title="View Student Resume">
-                        <i data-lucide="file-text"></i>
-                        <span>Resume</span>
-                    </a>
-                {% endif %}
-                <button type="button" onclick="shareStudentPortfolio()" class="bcet-btn-outline" id="btn-share-portfolio" title="Share Portfolio">
-                    <i data-lucide="share-2"></i>
-                    <span>Share</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Identity details -->
-        <div class="bcet-identity-section">
-            <div class="bcet-name-row">
-                <h1 class="bcet-student-name">{{ portfolio.display_name }}</h1>
-            </div>
-
-            <div class="bcet-meta-row">
-                <span class="bcet-handle">@{{ profile_user.username }}{% if portfolio.is_bluetick %}<i data-lucide="badge-check" style="color: #0095FF; width: 16px; height: 16px; margin-left: 2px; vertical-align: middle;"></i>{% endif %}</span>
-
-                <!-- Relation badge -->
-                {% if relationship_badge %}
-                    <span class="bcet-badge-pill bcet-pill-relation {{ relationship_badge.type }}">
-                        {% if relationship_badge.type == 'senior' %}
-                            <i data-lucide="award"></i> Senior
-                        {% elif relationship_badge.type == 'junior' %}
-                            <i data-lucide="user-check"></i> Junior
-                        {% else %}
-                            <i data-lucide="users"></i> Batchmate
-                        {% endif %}
-                    </span>
-                {% endif %}
-
-                <!-- Academic year -->
-                {% if portfolio.calculated_academic_year %}
-                    <span class="bcet-badge-pill bcet-pill-year">
-                        {% if portfolio.calculated_academic_year == 'New' %}
-                            <i data-lucide="sparkles"></i> New
-                        {% else %}
-                            <i data-lucide="graduation-cap"></i> {{ portfolio.calculated_academic_year }}{% if portfolio.current_semester %} (Sem {{ portfolio.current_semester }}){% endif %}
-                        {% endif %}
-                    </span>
-                {% endif %}
-
-                <!-- Degree completion -->
-                {% if portfolio.is_academic_setup %}
-                    {% if portfolio.expected_completion_year %}
-                        <span class="bcet-badge-pill bcet-pill-batch">
-                            <i data-lucide="calendar"></i> {% if portfolio.is_graduated %}Graduated:  {{ portfolio.expected_completion_year }}{% else %}Degree: {{ portfolio.expected_completion_year }}{% endif %}
-                        </span>
-                    {% elif portfolio.batch_year %}
-                        <span class="bcet-badge-pill bcet-pill-batch">
-                            <i data-lucide="calendar"></i> BCET '{{ portfolio.batch_year }}
-                        </span>
-                    {% endif %}
-                {% endif %}
-
-                {% if portfolio.department %}
-                    <span class="bcet-badge-pill bcet-pill-dept">
-                        <i data-lucide="book-open"></i> {{ portfolio.department }}
-                    </span>
-                    {% if portfolio.dob %}
-                        <span
-                            hx-get="{% url 'birthday_countdown' portfolio.dob|date:'Y-m-d' portfolio.user.username %}"
-                            hx-trigger="load, every 1s"
-                            hx-swap="innerHTML"
-                            class="bcet-badge-pill bcet-pill-dept"
-                            style="
-                                color: var(--text-primary);
-                                margin: 0px 0px;
-                                box-shadow: 0px 0px 2px var(--text-muted);"
-                        >
-                        </span>
-                    {% endif %}
-                {% endif %}
-                {% if is_owner %}
-                    {% if portfolio.is_block %}
-                        <span class="bcet-badge-pill" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
-                            <i data-lucide="ban"></i> Blocked
-                        </span>
-                    {% elif portfolio.is_public %}
-                        <span class="bcet-badge-pill" style="background: rgba(34, 197, 94, 0.12); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.25);">
-                            <i data-lucide="globe"></i> Public
-                        </span>
-                    {% else %}
-                        <span class="bcet-badge-pill" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25);">
-                            <i data-lucide="lock"></i> Private
-                        </span>
-                    {% endif %}
-                {% endif %}
-            </div>
-
-            {% if portfolio.headline %}
-                <p class="bcet-headline">{{ portfolio.headline }}</p>
-            {% endif %}
-
-            {% if is_owner and not portfolio.headline and not portfolio.bio %}
-                <div class="bcet-empty-prompt">
-                    <i data-lucide="sparkles"></i>
-                    <div>
-                        <strong>Your portfolio is empty!</strong>
-                        <p>Click 'pencil icon' to add your headline, bio, skills, and connect links.</p>
-                    </div>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Bio card -->
-    {% if portfolio.bio %}
-    <div class="bcet-portfolio-card">
-        <h3 class="bcet-section-title">
-            <i data-lucide="user-check"></i>
-            <span>About Me</span>
-        </h3>
-        <div class="bcet-bio-text">
-            {{ portfolio.bio|linebreaks }}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Skills card -->
-    {% if portfolio.skills_list %}
-    <div class="bcet-portfolio-card">
-        <h3 class="bcet-section-title">
-            <i data-lucide="code-2"></i>
-            <span>Skills & Expertise</span>
-        </h3>
-
-        <div class="bcet-skills-grid" id="bcet-skills-grid">
-            {% for skill in portfolio.skills_list %}
-                <a href="https://www.google.com/search?q=What+is+{{ skill|urlencode }}?" target="_blank" class="bcet-skill-chip {% if forloop.counter > 5 %}bcet-extra-skill{% endif %}" title="{{skill}}">
-                    <i data-lucide="sparkle"></i>
-                    <span>{{ skill }}</span>
-                </a>
-            {% endfor %}
-
-            {% if portfolio.skills_list|length > 5 %}
-                <button 
-                    type="button" 
-                    class="bcet-skills-toggle-btn" 
-                    id="skills-toggle-btn"
-                    data-more-text="+{{ portfolio.skills_list|length|add:'-6' }} Show More"
-                    onclick="togglePortfolioSkills()"
-                >
-                    <span id="skills-toggle-text">+{{ portfolio.skills_list|length|add:"-5" }} Show More</span>
-                    <i data-lucide="chevron-down"></i>
-                </button>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Connect links -->
-    <div class="bcet-portfolio-card">
-        <h3 class="bcet-section-title">
-            <i data-lucide="globe"></i>
-            <span>Connect & Social Links</span>
-        </h3>
-
-        <div class="bcet-social-links-grid">
-            {% if portfolio.resume %}
-                <a href="{{ portfolio.resume.url }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card">
-                    <div class="bcet-social-card-icon" style="background: rgba(2, 132, 199, 0.15); color: #0284c7;">
-                        <i data-lucide="file-text"></i>
-                    </div>
-                    <div class="bcet-social-card-info">
-                        <strong>Resume / CV</strong>
-                        <span>View / Download PDF</span>
-                    </div>
-                    <i data-lucide="external-link" class="bcet-external-icon"></i>
-                </a>
-            {% endif %}
-
-            {% if portfolio.github %}
-                <a href="{{ portfolio.github }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card">
-                    <div class="bcet-social-card-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-                    </div>
-                    <div class="bcet-social-card-info">
-                        <strong>GitHub</strong>
-                        <span>View Repositories</span>
-                    </div>
-                    <i data-lucide="external-link" class="bcet-external-icon"></i>
-                </a>
-            {% endif %}
-
-            {% if portfolio.linkedin %}
-                <a href="{{ portfolio.linkedin }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card">
-                    <div class="bcet-social-card-icon linkedin">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                    </div>
-                    <div class="bcet-social-card-info">
-                        <strong>LinkedIn</strong>
-                        <span>Connect on LinkedIn</span>
-                    </div>
-                    <i data-lucide="external-link" class="bcet-external-icon"></i>
-                </a>
-            {% endif %}
-
-            {% if portfolio.website %}
-                <a href="{{ portfolio.website }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card">
-                    <div class="bcet-social-card-icon website">
-                        <i data-lucide="globe"></i>
-                    </div>
-                    <div class="bcet-social-card-info">
-                        <strong>Personal Website</strong>
-                        <span>Portfolio / Blog</span>
-                    </div>
-                    <i data-lucide="external-link" class="bcet-external-icon"></i>
-                </a>
-            {% endif %}
-
-            <!-- Verified socials -->
-            {% if portfolio.is_bluetick %}
-                {% if portfolio.instagram %}
-                    <a href="{{ portfolio.instagram_url }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card verified-social">
-                        <div class="bcet-social-card-icon instagram">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                        </div>
-                        <div class="bcet-social-card-info">
-                            <strong>Instagram</strong>
-                            <span>Follow on Instagram</span>
-                        </div>
-                        <i data-lucide="external-link" class="bcet-external-icon"></i>
-                    </a>
-                {% endif %}
-
-                {% if portfolio.facebook %}
-                    <a href="{{ portfolio.facebook_url }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card verified-social">
-                        <div class="bcet-social-card-icon facebook">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                        </div>
-                        <div class="bcet-social-card-info">
-                            <strong>Facebook</strong>
-                            <span>Connect on Facebook</span>
-                        </div>
-                        <i data-lucide="external-link" class="bcet-external-icon"></i>
-                    </a>
-                {% endif %}
-
-                {% if portfolio.twitter %}
-                    <a href="{{ portfolio.twitter_url }}" target="_blank" rel="noopener noreferrer" class="bcet-social-card verified-social">
-                        <div class="bcet-social-card-icon twitter">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                        </div>
-                        <div class="bcet-social-card-info">
-                            <strong>Twitter / X</strong>
-                            <span>Follow on X</span>
-                        </div>
-                        <i data-lucide="external-link" class="bcet-external-icon"></i>
-                    </a>
-                {% endif %}
-            {% endif %}
-
-            {% if not portfolio.resume and not portfolio.github and not portfolio.linkedin and not portfolio.website and not portfolio.instagram and not portfolio.facebook and not portfolio.twitter %}
-                <p style="color: var(--text-muted); font-size: 13.5px; margin: 0; grid-column: 1 / -1;">
-                    No social links added yet.
-                    {% if is_owner %}
-                        <a href="{% url 'student_portfolio_edit' username=profile_user.username %}" style="color: #0284c7; font-weight: 600; text-decoration: none;">Add links &rarr;</a>
-                    {% endif %}
-                </p>
-            {% endif %}
-        </div>
-
-        {% if is_owner and not portfolio.is_bluetick %}
-            <div class="bcet-bluetick-locked-notice">
-                <i data-lucide="lock"></i>
-                <div>
-                    <strong>Verified Student Badge (Blue Tick)</strong>
-                    <p>Verified blue tick students can showcase Instagram, Facebook, and Twitter/X handles. Contact BCETHub developer <a href="http://instagram.com/rishabhsahill" style="color: var(--text-primary); text-decoration: none;">@rishabhsahill</a> for verification.</p>
-                </div>
-            </div>
+        {% endif %} {% if is_owner %}
+        <a
+          href="{% url 'student_portfolio_edit' username=profile_user.username %}"
+          class="bcet-avatar-ce-badge"
+          title="Change Profile Picture"
+        >
+          <i data-lucide="pencil"></i>
+        </a>
+        {% elif portfolio.is_cr %}
+          <span class="bcet-avatar-ce-badge cr-badge" title="Class Representative">
+              <span>CR</span>
+          </span>
         {% endif %}
+      </div>
+
+      <!-- Profile actions -->
+      <div class="bcet-header-actions">
+        {% if portfolio.has_any_links %}
+        <a
+          href="{% url 'student_portfolio_linktree' username=profile_user.username %}"
+          class="bcet-btn-outline"
+          title="Connect &amp; View All Links"
+        >
+          <i data-lucide="link-2"></i>
+          <span>Connect</span>
+        </a>
+        {% endif %}
+        {% if is_owner and request.user.is_staff %}
+        <a
+          href="{% url 'admin:index' %}"
+          class="bcet-btn-outline-safe"
+          {% if request.user.is_superuser %}
+          title="Superuser"
+        >
+          <i data-lucide="user-star"></i>
+          <span>Superuser</span>
+          {% else %}
+          title="Superuser"
+        >user-star
+          <i data-lucide="shield-user"></i>
+          <span>Superuser</span>{% endif %}
+        </a>
+        {% endif %}
+        {% if is_owner %}
+        <a
+          href="{% url 'student_logout' %}"
+          class="bcet-btn-outline-danger"
+          title="Logout"
+        >
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </a>
+        {% endif %} {% if portfolio.resume %}
+        <a
+          href="{{ portfolio.resume.url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bcet-btn-outline"
+          title="View Student Resume"
+        >
+          <i data-lucide="file-text"></i>
+          <span>Resume</span>
+        </a>
+        {% endif %}
+        <button
+          type="button"
+          onclick="shareStudentPortfolio()"
+          class="bcet-btn-outline"
+          id="btn-share-portfolio"
+          title="Share Portfolio"
+        >
+          <i data-lucide="share-2"></i>
+          <span>Share</span>
+        </button>
+      </div>
     </div>
 
-</div>
+    <!-- Identity details -->
+    <div class="bcet-identity-section">
+      <div class="bcet-name-row" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <h1 class="bcet-student-name" style="margin: 0;">{{ portfolio.display_name }}</h1>
+      </div>
+
+      <div class="bcet-meta-row">
+        <span class="bcet-handle"
+          >@{{ profile_user.username }}{% if portfolio.is_bluetick %}<span id="blue-tick" class="blue-tick-user"><i data-lucide="badge-check"></i></span>{% endif %}</span>
+        <div class="bcet-meta-row-basic">
+
+        {% if relationship_badge %}
+        <!-- Relation badge -->
+        <span
+          class="bcet-badge-pill bcet-pill-relation {{ relationship_badge.type }}"
+        >
+          {% if relationship_badge.type == 'senior' %}
+          <i data-lucide="award"></i> Senior {% elif relationship_badge.type == 'junior' %} <i data-lucide="user-check"></i> Junior {% else %}
+          <i data-lucide="users"></i> Batchmate {% endif %}
+        </span>
+        {% endif %}
+
+        {% if portfolio.calculated_academic_year %}
+        <!-- Academic year -->
+        <span class="bcet-badge-pill bcet-pill-year">
+          {% if portfolio.calculated_academic_year == 'New' %}
+          <i data-lucide="sparkles"></i> New {% else %}
+          <i data-lucide="graduation-cap"></i> {{ portfolio.calculated_academic_year }}{% if portfolio.current_semester %} (Sem {{ portfolio.current_semester }}){% endif %} {% endif %}
+        </span>
+        {% endif %}
+
+        {% if portfolio.is_academic_setup %}
+        <!-- Degree completion -->
+        {% if portfolio.expected_completion_year %}
+        <span class="bcet-badge-pill bcet-pill-batch">
+          <i data-lucide="calendar"></i> {% if portfolio.is_graduated %}Graduated: {{ portfolio.expected_completion_year }}{% else %}Degree:
+          {{ portfolio.expected_completion_year }}{% endif %}
+        </span>
+        {% elif portfolio.admission_year %}
+        <span class="bcet-badge-pill bcet-pill-batch">
+          <i data-lucide="calendar"></i> BCET '{{ portfolio.admission_year }}
+        </span>
+        {% endif %} {% endif %} {% if portfolio.department %}
+        <span class="bcet-badge-pill bcet-pill-dept">
+          <i data-lucide="book-open"></i> {{ portfolio.department }}
+        </span>
+        {% endif %}
+
+        {% if portfolio.dob %}
+        <span
+          id="bcet-birthday-countdown"
+          data-dob="{{ portfolio.dob|date:'Y-m-d' }}"
+          class="bcet-badge-pill bcet-pill-dept"
+          style="
+            color: var(--text-primary);
+            margin: 0;
+          "
+          aria-live="polite"
+        >
+        </span>
+        {% endif %}
+        {% if is_owner %}
+            {% if portfolio.is_block %}
+                <span
+                    class="bcet-badge-pill"
+                    style="
+                        background: rgba(239, 68, 68, 0.12);
+                        color: #ef4444;
+                        border: 1px solid rgba(239, 68, 68, 0.25);
+                    "
+                    >
+                <i data-lucide="ban"></i> Blocked
+                </span>
+            {% elif portfolio.is_public %}
+                <span
+                    class="bcet-badge-pill"
+                    style="
+                        background: rgba(34, 197, 94, 0.12);
+                        color: #22c55e;
+                        border: 1px solid rgba(34, 197, 94, 0.25);
+                    "
+                >
+                <i data-lucide="globe"></i> Public
+                </span>
+            {% else %}
+                <span
+                class="bcet-badge-pill"
+                style="
+                    background: rgba(239, 68, 68, 0.12);
+                    color: #ef4444;
+                    border: 1px solid rgba(239, 68, 68, 0.25);
+                "
+                >
+                <i data-lucide="lock"></i> Private
+                </span>
+            {% endif %}
+            {% if portfolio.section %}
+                <span
+                    class="bcet-badge-pill"
+                    style="
+                        background: rgba(16, 185, 129, 0.12);
+                        color: #10b981;
+                        border: 1px solid rgba(16, 185, 129, 0.25);
+                    "
+                    >
+                <i data-lucide="layout-grid"></i> Sec: {{ portfolio.section }}
+                </span>
+
+        {% endif %}
+        {% endif %}
+        </div>
+      </div>
+
+      {% if portfolio.headline %}
+      <p class="bcet-headline">{{ portfolio.headline }}</p>
+      {% endif %} {% if is_owner and not portfolio.headline and not portfolio.bio %}
+      <div class="bcet-empty-prompt">
+        <i data-lucide="sparkles"></i>
+        <div>
+          <strong>Your portfolio is empty!</strong>
+          <p>
+            Click 'pencil icon' to add your headline, bio, skills, and connect
+            links.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Bio card -->
+  {% if portfolio.bio or is_owner %}
+  <div class="bcet-portfolio-card" id="portfolio-about">
+    <div class="bcet-section-title-wrap" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="user-check"></i>
+        <span>About Me</span>
+      </h3>
+      {% if is_owner %}
+      <a
+        href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=about"
+        class="bcet-btn-outline"
+        style="padding: 5px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;"
+        title="Edit About &amp; Skills"
+      >
+        <i data-lucide="pencil" style="width: 13px; height: 13px;"></i>
+        <span>Edit About</span>
+      </a>
+      {% endif %}
+    </div>
+    {% if portfolio.bio %}
+    <div class="bcet-bio-wrap" id="bcet-bio-wrap">
+      <div class="bcet-bio-text" id="bcet-bio-rendered">{{ portfolio.bio|linebreaks }}</div>
+    </div>
+    {{ portfolio.bio|json_script:"portfolio-bio-raw" }}
+    <div id="bio-toggle-wrap" class="bcet-toggle-wrap" style="display: none; justify-content: center; margin-top: 12px;">
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="bio-toggle-btn"
+        onclick="togglePortfolioBio()"
+      >
+        <span id="bio-toggle-text">Show More</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    {% else %}
+    <div class="bcet-empty-prompt" style="margin-top: 4px;">
+      <i data-lucide="file-text"></i>
+      <div>
+        <strong>No bio added yet!</strong>
+        <p>Click 'Edit About' to write your bio, add skills, and interests.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+ 
+  <!-- Skills card -->
+  {% if portfolio.skills_list %}
+  <div class="bcet-portfolio-card">
+    <div class="bcet-section-title-wrap" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="code-2"></i>
+        <span>Skills &amp; Expertise</span>
+      </h3>
+      {% if is_owner %}
+      <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=about" class="bcet-btn-outline" style="padding: 4px 10px; font-size: 12px;" title="Edit Skills">
+        <i data-lucide="pencil" style="width: 12px; height: 12px;"></i>
+        <span>Edit Skills</span>
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="bcet-skills-grid" id="bcet-skills-grid">
+      {% for skill in portfolio.skills_list %}
+      <a
+        href="https://www.google.com/search?q=What+is+{{ skill|urlencode }}%3F"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-skill-chip {% if forloop.counter > 5 %}bcet-extra-skill{% endif %}"
+        title="{{ skill }}"
+      >
+        <i
+          class="bcet-skill-icon"
+          data-skill-icon="{{ skill|escape }}"
+          aria-hidden="true"
+        ></i>
+        <span>{{ skill }}</span>
+      </a>
+      {% endfor %}
+
+      {% if portfolio.skills_list|length > 5 %}
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="skills-toggle-btn"
+        data-more-text="+{{ portfolio.skills_list|length|add:'-5' }} Show More"
+        onclick="togglePortfolioSkills()"
+      >
+        <span id="skills-toggle-text">
+          +{{ portfolio.skills_list|length|add:'-5' }} Show More
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+
+  <!-- hobbies card -->
+  {% if portfolio.hobbies_list %}
+  <div class="bcet-portfolio-card">
+    <div class="bcet-section-title-wrap" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="heart"></i>
+        <span>Hobbies &amp; Interests</span>
+      </h3>
+      {% if is_owner %}
+      <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=about" class="bcet-btn-outline" style="padding: 4px 10px; font-size: 12px;" title="Edit Hobbies">
+        <i data-lucide="pencil" style="width: 12px; height: 12px;"></i>
+        <span>Edit Hobbies</span>
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="bcet-skills-grid bcet-hobbies-grid" id="bcet-hobbies-grid">
+      {% for hobby in portfolio.hobbies_list %}
+      <span class="bcet-skill-chip {% if forloop.counter > 5 %}bcet-extra-hobby{% endif %}" title="{{ hobby }}">
+        <i
+          class="bcet-hobby-icon"
+          data-hobby-icon="{{ hobby|escape }}"
+          aria-hidden="true"
+        ></i>
+        <span>{{ hobby }}</span>
+      </span>
+      {% endfor %}
+
+      {% if portfolio.hobbies_list|length > 5 %}
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="hobbies-toggle-btn"
+        data-more-text="+{{ portfolio.hobbies_list|length|add:'-5' }} Show More"
+        onclick="togglePortfolioHobbies()"
+      >
+        <span id="hobbies-toggle-text">
+          +{{ portfolio.hobbies_list|length|add:'-5' }} Show More
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Education card -->
+  {% if educations or is_owner %}
+  <div class="bcet-portfolio-card" id="portfolio-education">
+    <div class="bcet-section-title-wrap">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="graduation-cap"></i>
+        <span>Education Qualifications</span>
+      </h3>
+      {% if is_owner %}
+      <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=education&action=add" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12.5px;">
+        <i data-lucide="plus"></i>
+        <span>Add Education</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if educations %}
+    <div class="bcet-timeline-list" id="bcet-edu-list" style="margin-top: 16px;">
+      {% for edu in educations %}
+      <div class="bcet-timeline-item {% if forloop.counter > 2 %}bcet-extra-edu{% endif %}">
+        <div class="bcet-timeline-icon">
+          <i data-lucide="book-open"></i>
+        </div>
+        <div class="bcet-timeline-content">
+          <div class="bcet-timeline-head">
+            <strong class="bcet-timeline-title">{{ edu.institution }}</strong>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              {% if edu.start_year or edu.end_year %}
+              <span class="bcet-badge-pill bcet-pill-year" style="font-size: 11.5px;">
+                {{ edu.start_year|default:'' }}{% if edu.start_year and edu.end_year %} - {% endif %}{{ edu.end_year|default:'' }}
+              </span>
+              {% endif %}
+              {% if is_owner %}
+              <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=education&edit_edu={{ edu.id }}" class="bcet-btn-outline" style="padding: 2px 8px; font-size: 11px;" title="Edit Entry">
+                <i data-lucide="pencil" style="width: 11px; height: 11px;"></i>
+                <span>Edit</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% if edu.degree or edu.field_of_study %}
+          <p class="bcet-timeline-subtitle">
+            {{ edu.degree }}{% if edu.degree and edu.field_of_study %} &bull; {% endif %}{{ edu.field_of_study }}
+          </p>
+          {% endif %}
+          {% if edu.grade_or_cgpa %}
+          <p class="bcet-timeline-grade">
+            <strong>Grade / CGPA:</strong> {{ edu.grade_or_cgpa }}
+          </p>
+          {% endif %}
+          {% if edu.description %}
+          <p class="bcet-timeline-desc">{{ edu.description|linebreaksbr }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if educations|length > 2 %}
+    <div class="bcet-toggle-wrap">
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="edu-toggle-btn"
+        data-more-text="+{{ educations|length|add:'-2' }} Show More"
+        onclick="togglePortfolioEducation()"
+      >
+        <span id="edu-toggle-text">
+          +{{ educations|length|add:'-2' }} Show More
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="bcet-empty-prompt" style="margin-top: 14px;">
+      <i data-lucide="graduation-cap"></i>
+      <div>
+        <strong>No education details added yet!</strong>
+        <p>Click 'Add Education' to showcase your school, college, or university history.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Projects card -->
+  {% if projects or is_owner %}
+  <div class="bcet-portfolio-card" id="portfolio-projects">
+    <div class="bcet-section-title-wrap">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="folder-git-2"></i>
+        <span>Projects &amp; Work ({{ projects|length }})</span>
+      </h3>
+      {% if is_owner %}
+      <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=projects&action=add" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12.5px;">
+        <i data-lucide="plus"></i>
+        <span>Add Project</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if projects %}
+    <div class="bcet-projects-grid" id="bcet-projects-grid" style="margin-top: 16px;">
+      {% for proj in projects %}
+      <div class="bcet-project-card {% if forloop.counter > 2 %}bcet-extra-proj{% endif %}">
+        {% if proj.media %}
+        <div class="bcet-project-cover">
+          <img src="{{ proj.media.url }}" alt="{{ proj.title }} Preview" class="bcet-project-img" />
+        </div>
+        {% endif %}
+        <div class="bcet-project-body">
+          <div class="bcet-project-head">
+            <h4 class="bcet-project-title">{{ proj.title }}</h4>
+            {% if proj.is_current %}
+            <span class="bcet-badge-pill bcet-pill-year" style="font-size: 11px;">Active</span>
+            {% elif proj.start_date or proj.end_date %}
+            <span class="bcet-badge-pill bcet-pill-batch" style="font-size: 11px;">
+              {{ proj.start_date|date:"M Y"|default:'' }}{% if proj.start_date and proj.end_date %} - {% endif %}{{ proj.end_date|date:"M Y"|default:'' }}
+            </span>
+            {% endif %}
+          </div>
+
+          {% if proj.description %}
+          <p class="bcet-project-desc">{{ proj.description|linebreaksbr }}</p>
+          {% endif %}
+
+          {% if proj.skills_list %}
+          <div class="bcet-project-skills">
+            {% for sk in proj.skills_list %}
+            <span class="bcet-skill-chip" style="font-size: 11.5px; padding: 3px 8px;">
+              <i data-skill-icon="{{ skill|escape }}"
+                aria-hidden="true"
+                class="bcet-skill-icon pro" 
+                ></i>
+              <span>{{ sk }}</span>
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="bcet-project-actions">
+            {% if proj.project_url %}
+            <a href="{{ proj.project_url }}" target="_blank" rel="noopener noreferrer" class="bcet-btn-primary" style="padding: 6px 14px; font-size: 12.5px;">
+              <i data-lucide="external-link"></i>
+              <span>Live Demo</span>
+            </a>
+            {% endif %}
+            {% if proj.github_url %}
+            <a href="{{ proj.github_url }}" target="_blank" rel="noopener noreferrer" class="bcet-btn-outline" style="padding: 6px 14px; font-size: 12.5px;">
+              <i data-lucide="github"></i>
+              <span>Source Code</span>
+            </a>
+            {% endif %}
+            {% if is_owner %}
+            <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=projects&edit_proj={{ proj.id }}" class="bcet-btn-outline" style="padding: 6px 12px; font-size: 12.5px;" title="Edit Project">
+              <i data-lucide="pencil" style="width: 12px; height: 12px;"></i>
+              <span>Edit</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if projects|length > 2 %}
+    <div class="bcet-toggle-wrap">
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="proj-toggle-btn"
+        data-more-text="+{{ projects|length|add:'-2' }} Show More"
+        onclick="togglePortfolioProjects()"
+      >
+        <span id="proj-toggle-text">
+          +{{ projects|length|add:'-2' }} Show More
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="bcet-empty-prompt" style="margin-top: 14px;">
+      <i data-lucide="folder-git-2"></i>
+      <div>
+        <strong>No projects added yet!</strong>
+        <p>Click 'Add Project' to showcase your apps, websites, and technical repositories.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Badges & Certifications card -->
+  {% if certifications or is_owner %}
+  <div class="bcet-portfolio-card" id="portfolio-certifications">
+    <div class="bcet-section-title-wrap">
+      <h3 class="bcet-section-title" style="margin: 0;">
+        <i data-lucide="award"></i>
+        <span>Badges &amp; Certifications ({{ certifications|length }})</span>
+      </h3>
+      {% if is_owner %}
+      <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=badges&action=add" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12.5px;">
+        <i data-lucide="plus"></i>
+        <span>Add Badge / Certificate</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if certifications %}
+    <div class="bcet-certifications-list" id="bcet-certifications-list" style="margin-top: 16px;">
+      {% for cert in certifications %}
+      <div class="bcet-cert-item {% if forloop.counter > 3 %}bcet-extra-cert{% endif %}">
+        <div class="bcet-cert-icon">
+          <i data-lucide="award"></i>
+        </div>
+        <div class="bcet-cert-content">
+          <div class="bcet-cert-head">
+            <strong class="bcet-cert-name">{{ cert.name }}</strong>
+            {% if cert.issue_date %}
+            <span class="bcet-badge-pill bcet-pill-year" style="font-size: 11.5px;">
+              Issued {{ cert.issue_date|date:"M Y" }}
+            </span>
+            {% endif %}
+          </div>
+          <p class="bcet-cert-org">{{ cert.issuing_organization }}</p>
+          {% if cert.credential_id %}
+          <p class="bcet-cert-id"><span>Credential ID:</span> <code>{{ cert.credential_id }}</code></p>
+          {% endif %}
+
+          <div class="bcet-cert-actions">
+            {% if cert.credential_url %}
+            <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12px;">
+              <i data-lucide="external-link"></i>
+              <span>Show Credential</span>
+            </a>
+            {% endif %}
+            {% if cert.media %}
+            <a href="{{ cert.media.url }}" target="_blank" rel="noopener noreferrer" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12px;">
+              <i data-lucide="file-check"></i>
+              <span>View Certificate</span>
+            </a>
+            {% endif %}
+            {% if is_owner %}
+            <a href="{% url 'student_portfolio_edit' username=profile_user.username %}?section=badges&edit_cert={{ cert.id }}" class="bcet-btn-outline" style="padding: 5px 12px; font-size: 12px;" title="Edit Badge / Certificate">
+              <i data-lucide="pencil" style="width: 12px; height: 12px;"></i>
+              <span>Edit</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if certifications|length > 3 %}
+    <div class="bcet-toggle-wrap">
+      <button
+        type="button"
+        class="bcet-skills-toggle-btn"
+        id="cert-toggle-btn"
+        data-more-text="+{{ certifications|length|add:'-3' }} Show More"
+        onclick="togglePortfolioCertifications()"
+      >
+        <span id="cert-toggle-text">
+          +{{ certifications|length|add:'-3' }} Show More
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="bcet-empty-prompt" style="margin-top: 14px;">
+      <i data-lucide="award"></i>
+      <div>
+        <strong>No badges or certifications listed yet!</strong>
+        <p>Click 'Add Badge / Certificate' to show course completions, badges, and honors.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Connect links -->
+  {% if portfolio.has_any_links %}
+  <div class="bcet-portfolio-card">
+    <h3 class="bcet-section-title">
+      <i data-lucide="globe"></i>
+      <span>Connect & Social Links</span>
+    </h3>
+
+    <div class="bcet-social-links-grid" id="bcet-social-links-grid">
+      {% if portfolio.resume %}
+      <a
+        href="{{ portfolio.resume.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card"
+      >
+        <div
+          class="bcet-social-card-icon"
+          style="background: rgba(2, 132, 199, 0.15); color: #0284c7"
+        >
+          <i data-lucide="file-text"></i>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>Resume / CV</strong>
+          <span>View / Download PDF</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% if portfolio.github %}
+      <a
+        href="{{ portfolio.github }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card"
+      >
+        <div class="bcet-social-card-icon">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+            />
+            <path d="M9 18c-4.51 2-5-2-7-2" />
+          </svg>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>GitHub</strong>
+          <span>View Repositories</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% if portfolio.linkedin %}
+      <a
+        href="{{ portfolio.linkedin }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card"
+      >
+        <div class="bcet-social-card-icon linkedin">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
+            />
+            <rect x="2" y="9" width="4" height="12" />
+            <circle cx="4" cy="4" r="2" />
+          </svg>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>LinkedIn</strong>
+          <span>Connect on LinkedIn</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% if portfolio.website %}
+      <a
+        href="{{ portfolio.website }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card"
+      >
+        <div class="bcet-social-card-icon website">
+          <i data-lucide="globe"></i>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>Personal Website</strong>
+          <span>Portfolio / Blog</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %}
+
+      {% if portfolio.is_bluetick %} {% if portfolio.instagram %}
+      <a
+        href="{{ portfolio.instagram_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card verified-social"
+      >
+        <div class="bcet-social-card-icon instagram">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+          </svg>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>Instagram</strong>
+          <span>Follow on Instagram</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% if portfolio.facebook %}
+      <a
+        href="{{ portfolio.facebook_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card verified-social"
+      >
+        <div class="bcet-social-card-icon facebook">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+            />
+          </svg>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>Facebook</strong>
+          <span>Connect on Facebook</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% if portfolio.twitter %}
+      <a
+        href="{{ portfolio.twitter_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card verified-social"
+      >
+        <div class="bcet-social-card-icon twitter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+            />
+          </svg>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>Twitter / X</strong>
+          <span>Follow on X</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endif %} {% endif %}
+
+      {% for clink in custom_links %}
+      <a
+        href="{% url 'student_portfolio_linktree_click' username=profile_user.username link_id=clink.id %}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bcet-social-card"
+      >
+        <div class="bcet-social-card-icon" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+          <i data-lucide="{{ clink.icon_name|default:'link' }}"></i>
+        </div>
+        <div class="bcet-social-card-info">
+          <strong>{{ clink.title }}</strong>
+          <span>{{ clink.url|truncatechars:35 }}</span>
+        </div>
+        <i data-lucide="external-link" class="bcet-external-icon"></i>
+      </a>
+      {% endfor %}
+
+
+
+      <div style="grid-column: 1 / -1; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span style="font-size: 13px; color: var(--text-muted);">Explore all verified links &amp; social profiles on one page</span>
+        <a href="{% url 'student_portfolio_linktree' username=profile_user.username %}" class="bcet-btn-outline" style="padding: 6px 14px; font-size: 12.5px;">
+          <i data-lucide="layout-list"></i>
+          <span>Open Linktree Page &rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    {% if is_owner and not portfolio.is_bluetick %}
+    <div class="bcet-bluetick-locked-notice">
+      <i data-lucide="lock"></i>
+      <div>
+        <strong>Verified Student Badge (Blue Tick)</strong>
+        <p>
+          Verified blue tick students can showcase Instagram, Facebook, and
+          Twitter/X handles. Contact BCETHub developer
+          <a
+            href="http://instagram.com/rishabhsahill"
+            style="color: var(--text-primary); text-decoration: none"
+            >@rishabhsahill</a
+          >
+          for verification.
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+  
+  </div>
 {% endif %}
 
 <script>
-function shareStudentPortfolio() {
+  function shareStudentPortfolio() {
     const shareData = {
-        title: "{{ portfolio.display_name|escapejs }} - BCETHub Student Portfolio",
-        text: "Check out @{{ profile_user.username|escapejs }}'s student portfolio on BCETHub!",
-        url: window.location.href
+      title:
+        "{{ portfolio.display_name|escapejs }} - Portfolio",
+      text: "Check out @{{ profile_user.username|escapejs }}'s student portfolio on BCETHub!",
+      url: window.location.href,
     };
 
     if (navigator.share) {
-        navigator.share(shareData).catch(err => {
-            console.log('Share dismissed');
-        });
+      navigator.share(shareData).catch((err) => {
+        console.log("Share dismissed");
+      });
     } else {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-            const btn = document.getElementById('btn-share-portfolio');
-            if (btn) {
-                const oldText = btn.innerHTML;
-                btn.innerHTML = '<i data-lucide="check"></i><span>Link Copied!</span>';
-                if (window.lucide) lucide.createIcons();
-                setTimeout(() => {
-                    btn.innerHTML = oldText;
-                    if (window.lucide) lucide.createIcons();
-                }, 2200);
-            }
-        });
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.getElementById("btn-share-portfolio");
+        if (btn) {
+          const oldText = btn.innerHTML;
+          btn.innerHTML =
+            '<i data-lucide="check"></i><span>Link Copied!</span>';
+          if (window.lucide) lucide.createIcons();
+          setTimeout(() => {
+            btn.innerHTML = oldText;
+            if (window.lucide) lucide.createIcons();
+          }, 2200);
+        }
+      });
     }
-}
+  }
 
-document.addEventListener("DOMContentLoaded", function() {
-    if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof lucide !== "undefined") {
+      lucide.createIcons();
     }
-});
+  });
+
 </script>
 
 <style>
-    .bcet-portfolio-container {
-        width: 100%;
-        max-width: 860px;
-        margin: 0px auto 50px;
-        box-sizing: border-box;
-    }
+  .bcet-portfolio-container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0px auto 50px;
+    box-sizing: border-box;
+  }
 
-    /* Cover banner */
-    .bcet-portfolio-banner {
-        position: relative;
-        width: 100%;
-        height: 190px;
-        border-radius: 18px 18px 0 0;
-        overflow: hidden;
-        border: 1px solid var(--card-bg);
-        border-bottom: none;
-        background-color: #0f172a;
-    }
+  /* Cover banner */
+  .bcet-portfolio-banner {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    border-radius: 18px 18px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--card-bg);
+    border-bottom: none;
+    background-color: #0f172a;
+  }
 
-    .bcet-portfolio-banner::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.4) 100%);
-        pointer-events: none;
-    }
+  .bcet-portfolio-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg, rgba(0, 0, 0, 0.15) 
+        0%, var(--card-bg, #1b1b1b) 100%
+      );
+    pointer-events: none;
+  }
 
-    .bcet-banner-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-    
-    .bcet-banner-img-profile {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        filter: blur(3px);
-        transform: scale(1.05);
-    }
+  .bcet-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-    .bcet-banner-fallback {
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(135deg, #091322 0%, #172554 50%, #0369a1 100%);
-        position: relative;
-    }
+  .bcet-banner-img-profile {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: blur(3px);
+    transform: scale(1.05);
+  }
 
-    .bcet-banner-pattern {
-        position: absolute;
-        inset: 0;
-        opacity: 0.15;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px);
-        background-size: 18px 18px;
-    }
+  .bcet-banner-fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #091322 0%, #172554 50%, #0369a1 100%);
+    position: relative;
+  }
 
-    .bcet-banner-edit-btn {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 12px;
-        background: rgba(15, 23, 42, 0.75);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #ffffff;
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
+  .bcet-banner-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.4) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
 
-    .bcet-banner-edit-btn:hover {
-        background: rgba(15, 23, 42, 0.95);
-        border-color: #0284c7;
-    }
+  .bcet-banner-edit-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
 
-    .bcet-banner-edit-btn svg {
-        width: 14px;
-        height: 14px;
-    }
+  .bcet-banner-edit-btn:hover {
+    background: rgba(15, 23, 42, 0.95);
+    border-color: #0284c7;
+  }
 
-    /* Cards */
-    .bcet-portfolio-card {
-        background-color: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    }
+  .bcet-banner-edit-btn svg {
+    width: 14px;
+    height: 14px;
+  }
 
-    .bcet-header-card {
-        border-radius: 0 0 18px 18px;
-        margin-top: 0;
-        padding-top: 0;
-        position: relative;
-    }
+  /* Cards */
+  .bcet-portfolio-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  }
 
-    /* Avatar */
-    .bcet-profile-top-row {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-    }
+  .bcet-header-card {
+    border-radius: 0 0 18px 18px;
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+    position: relative;
+  }
 
-    .bcet-avatar-wrapper {
-        position: relative;
-        width: 110px;
-        height: 110px;
-        min-width: 110px;
-        border-radius: 50%;
-        margin-top: -55px;
-        background: var(--card-bg);
-        flex-shrink: 0;
-    }
-    
-     .bcet-avatar-wrapper-border{
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-        border: 4px solid var(--card-bg);
-    }
-    
-    /* Blue Tick Animations */
-    .bcet-avatar-wrapper-bluetick {
-        box-shadow: 0 0px 25px rgb(1, 70, 111);
-        border: 3px solid rgb(2, 115, 184);
-    }
+  /* Avatar */
+  .bcet-profile-top-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
 
-    .bcet-avatar-img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-        
-    }
+  .bcet-avatar-wrapper {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    min-width: 110px;
+    border-radius: 50%;
+    margin-top: -55px;
+    background: var(--card-bg);
+    flex-shrink: 0;
+  }
 
-    .bcet-avatar-img-bluetick {
-        border: 2px solid var(--bg-color);
-    }
+  .bcet-avatar-wrapper-border {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border: 4px solid var(--card-bg);
+  }
 
-    /* .bcet-avatar-placeholder {
+  /* Blue Tick Animations */
+  .bcet-avatar-wrapper-bluetick {
+    box-shadow: 0 0px 25px rgb(1, 70, 111);
+    border: 3px solid rgb(2, 115, 184);
+  }
+
+  .bcet-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .bcet-avatar-img-bluetick {
+    border: 2px solid var(--bg-color);
+  }
+
+  /* .bcet-avatar-placeholder {
         width: 100%;
         height: 100%;
         border-radius: 50%;
@@ -600,575 +1299,1258 @@ document.addEventListener("DOMContentLoaded", function() {
         letter-spacing: 1px;
     } */
 
-    .bcet-avatar-edit-badge {
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background-color: var(--text-primary);
-        color: var(--card-bg);
-        border: 3px solid var(--card-bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-        z-index: 2;
-        transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .bcet-avatar-edit-badge:hover {
-        transform: scale(1.1);
-        opacity: 0.92;
-        color: var(--card-bg);
-    }
-
-    .bcet-avatar-edit-badge svg {
-        width: 14px;
-        height: 14px;
-        stroke: var(--card-bg);
-    }
-
-    /* Actions */
-    .bcet-header-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding-top: 14px;
-        flex-wrap: wrap;
-    }
-
-    .bcet-btn-primary {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 18px;
-        background-color: #0284c7;
-        color: #ffffff;
-        border: 1px solid #0284c7;
-        border-radius: 9px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-
-    .bcet-btn-primary:hover {
-        background-color: #0369a1;
-        border-color: #0369a1;
-    }
-
-    .bcet-btn-primary svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    .bcet-btn-outline {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 16px;
-        background: transparent;
-        color: var(--text-muted);
-        border: 1px solid var(--border-color);
-        border-radius: 9px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-
-    .bcet-btn-outline:hover {
-        border-color: var(--text-muted);
-        color: var(--text-primary);
-    }
-
-    .bcet-btn-outline svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    .bcet-btn-outline-danger {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 9px 14px;
-        background: transparent;
-        color: #ef4444;
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        border-radius: 9px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-
-    .bcet-btn-outline-danger:hover {
-        background: rgba(239, 68, 68, 0.1);
-        border-color: #ef4444;
-    }
-
-    .bcet-btn-outline-danger svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    /* Identity */
-    .bcet-identity-section {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .bcet-name-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .bcet-student-name {
-        font-size: 24px;
-        font-weight: 800;
-        color: var(--text-primary);
-        margin: 0;
-        letter-spacing: -0.3px;
-    }
-
-    .bcet-blue-tick-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 3px 10px;
-        background: rgba(0, 149, 255, 0.12);
-        border: 1px solid rgba(0, 149, 255, 0.35);
-        color: #0095FF;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    .bcet-blue-tick-badge svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    .bcet-meta-row {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        flex-wrap: wrap;
-        font-size: 13.5px;
-    }
-
-    .bcet-handle {
-        color: var(--text-muted);
-        font-weight: 600;
-    }
-
-    .bcet-badge-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 3px 10px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .bcet-badge-pill svg {
-        width: 13px;
-        height: 13px;
-    }
-
-    .bcet-pill-batch {
-        background: rgba(2, 132, 199, 0.12);
-        color: #0284c7;
-        border: 1px solid rgba(2, 132, 199, 0.25);
-    }
-
-    .bcet-pill-year {
-        background: rgba(2, 132, 199, 0.12);
-        color: #0284c7;
-        border: 1px solid rgba(2, 132, 199, 0.3);
-        font-weight: 700;
-    }
-
-    .bcet-pill-relation {
-        font-weight: 700;
-    }
-
-    .bcet-pill-relation.senior {
-        background: rgba(245, 158, 11, 0.15);
-        color: #f59e0b;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .bcet-pill-relation.junior {
-        background: rgba(6, 182, 212, 0.15);
-        color: #06b6d4;
-        border: 1px solid rgba(6, 182, 212, 0.35);
-    }
-
-    .bcet-pill-relation.batchmate {
-        background: rgba(99, 102, 241, 0.15);
-        color: #818cf8;
-        border: 1px solid rgba(99, 102, 241, 0.35);
-    }
-
-    .bcet-pill-dept {
-        background: rgba(148, 163, 184, 0.12);
-        color: var(--text-muted);
-        border: 1px solid var(--border-color);
-    }
-
-    .bcet-headline {
-        font-size: 14.5px;
-        color: var(--text-primary);
-        margin: 4px 0 0;
-        line-height: 1.5;
-    }
-
-    .bcet-empty-prompt {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        background: rgba(2, 132, 199, 0.08);
-        border: 1px dashed rgba(2, 132, 199, 0.35);
-        border-radius: 12px;
-        padding: 14px;
-        margin-top: 10px;
-        font-size: 13px;
-    }
-
-    .bcet-empty-prompt svg {
-        width: 20px;
-        height: 20px;
-        color: #0284c7;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    .bcet-empty-prompt strong {
-        color: var(--text-primary);
-        display: block;
-        margin-bottom: 2px;
-    }
-
-    .bcet-empty-prompt p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    /* Section content */
-    .bcet-section-title {
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin: 0 0 16px 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .bcet-section-title svg {
-        width: 18px;
-        height: 18px;
-        color: #0284c7;
-    }
-
-    .bcet-bio-text {
-        font-size: 14px;
-        color: var(--text-muted);
-        line-height: 1.65;
-    }
-
-    .bcet-skills-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-    }
-
-    .bcet-skill-chip.bcet-extra-skill {
-        display: none !important;
-    }
-
-    .bcet-skills-grid.is-expanded .bcet-skill-chip.bcet-extra-skill {
-        display: inline-flex !important;
-    }
-
-    .bcet-skills-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        background: var(--card-bg);
-        color: var(--text-primary);
-        border: 1px solid var(--border-color);
-        transition: all 0.2s ease;
-    }
-
-    .bcet-skills-toggle-btn:hover {
-        background: var(--text-primary);
-        color: var(--card-bg);
-    }
-
-    .bcet-skills-toggle-btn svg {
-        width: 15px;
-        height: 15px;
-        transition: transform 0.25s ease;
-    }
-
-    .bcet-skills-grid.is-expanded .bcet-skills-toggle-btn {
-        color: var(--card-bg);
-        background: var(--text-primary);
-    }
-
-    .bcet-skills-grid.is-expanded .bcet-skills-toggle-btn svg {
-        transform: rotate(180deg);
-    }
-
-    .bcet-skill-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        color: var(--text-primary);
-        transition: all 0.15s ease;
-    }
-
-    .bcet-skill-chip:hover {
-        color: var(--text-muted);
-    }
-
-    .bcet-skill-chip svg {
-        width: 12px;
-        height: 12px;
-        color: #0284c7;
-    }
-
-    /* Social grid */
-    .bcet-social-links-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-        gap: 12px;
-    }
-
-    .bcet-social-card {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid var(--border-color);
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
-
-    .bcet-social-card:hover {
-        border-color: #0284c7;
-        background: rgba(2, 132, 199, 0.05);
-        transform: translateY(-2px);
-    }
-
-    .bcet-social-card.verified-social {
-        border-color: rgba(0, 149, 255, 0.25);
-    }
-
-    .bcet-social-card.verified-social:hover {
-        border-color: #0095FF;
-        background: rgba(0, 149, 255, 0.08);
-    }
-
-    .bcet-social-card-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: rgba(148, 163, 184, 0.1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-primary);
-        flex-shrink: 0;
-    }
-
-    .bcet-social-card-icon.linkedin {
-        background: rgba(10, 102, 194, 0.15);
-        color: #0A66C2;
-    }
-
-    .bcet-social-card-icon.website {
-        background: rgba(2, 132, 199, 0.15);
-        color: #0284c7;
-    }
-
-    .bcet-social-card-icon.instagram {
-        background: rgba(225, 48, 108, 0.15);
-        color: #E1306C;
-    }
-
-    .bcet-social-card-icon.facebook {
-        background: rgba(24, 119, 242, 0.15);
-        color: #1877F2;
-    }
-
-    .bcet-social-card-icon.twitter {
-        background: rgba(255, 255, 255, 0.08);
-        color: var(--text-primary);
-    }
-
-    .bcet-social-card-info {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        overflow: hidden;
-    }
-
-    .bcet-social-card-info strong {
-        font-size: 13.5px;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .bcet-inline-tick {
-        width: 14px;
-        height: 14px;
-        color: #0095FF;
-    }
-
-    .bcet-social-card-info span {
-        font-size: 11.5px;
-        color: var(--text-muted);
-    }
-
-    .bcet-external-icon {
-        width: 14px;
-        height: 14px;
-        color: var(--text-muted);
-        flex-shrink: 0;
-    }
-
-    .bcet-bluetick-locked-notice {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        background: rgba(245, 158, 11, 0.08);
-        border: 1px solid rgba(245, 158, 11, 0.25);
-        border-radius: 12px;
-        padding: 14px;
-        margin-top: 16px;
-        font-size: 12.5px;
-    }
-
-    .bcet-bluetick-locked-notice svg {
-        width: 18px;
-        height: 18px;
-        color: #f59e0b;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    .bcet-bluetick-locked-notice strong {
-        color: #f59e0b;
-        display: block;
-        margin-bottom: 2px;
-    }
-
-    .bcet-bluetick-locked-notice p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    @media (max-width: 600px) {
-        .bcet-portfolio-banner {
-            height: 140px;
-        }
-
-        .bcet-header-card {
-            padding-top: 0 !important;
-        }
-
-        .bcet-avatar-wrapper {
-            width: 84px;
-            height: 84px;
-            min-width: 84px;
-            margin-top: -42px;
-            
-        }
-
-        .bcet-avatar-wrapper-border {
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-            border: 4px solid var(--card-bg);
-        }
-
-        .bcet-avatar-edit-badge {
-            width: 26px;
-            height: 26px;
-            bottom: -2px;
-            right: -2px;
-            border: 2px solid var(--card-bg);
-        }
-
-        .bcet-avatar-edit-badge svg {
-            width: 12px;
-            height: 12px;
-            stroke: var(--card-bg);
-        }
-
-        /* .bcet-avatar-placeholder {
+  .bcet-avatar-ce-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--text-primary);
+    color: var(--card-bg);
+    border: 3px solid var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    z-index: 2;
+    transition:
+      transform 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .bcet-avatar-ce-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--card-bg);
+  }
+
+  /* CR-Badge */
+  .cr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;           
+      height: 28px;
+      border-radius: 50%;
+      background-color: #f59e0b;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 1000;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: 3px solid var(--card-bg);
+  }
+
+  /* Actions */
+  .bcet-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .bcet-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .bcet-btn-primary:hover {
+    background-color: var(--text-muted);
+    border-color: var(--text-primary);
+    color: var(--card-bg);
+  }
+
+  .bcet-btn-primary svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .bcet-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .bcet-btn-outline:hover {
+    border-color: var(--text-muted);
+    color: var(--text-primary);
+  }
+
+  .bcet-btn-outline svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .bcet-btn-outline-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .bcet-btn-outline-danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+  }
+
+  .bcet-btn-outline-danger svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .bcet-btn-outline-safe {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    background: transparent;
+    color: #66ff00;
+    border: 1px solid rgba(51, 248, 2, 0.3);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .bcet-btn-outline-safe:hover {
+    background: rgba(51, 248, 2, 0.1);
+    border-color: #66ff00;;
+  }
+
+  .bcet-btn-outline-safe svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Identity */
+  .bcet-identity-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bcet-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bcet-student-name {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+
+  .bcet-blue-tick-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    background: rgba(0, 149, 255, 0.12);
+    border: 1px solid rgba(0, 149, 255, 0.35);
+    color: #0095ff;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .bcet-blue-tick-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .bcet-meta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+
+  .bcet-handle {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+    font-weight: 600;
+    gap: 2px;
+  }
+
+  .bcet-meta-row-basic {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    /* border-radius: 10px;
+    padding: 10px;
+    box-shadow:
+      inset 0px 3px 7px rgba(0, 0, 0, 0.4),
+      inset 0px -1px 1px rgba(255, 255, 255, 0.05);
+    text-shadow:
+      0px 1px 1px rgba(255, 255, 255, 0.15),
+      0px -1px 1px rgba(0, 0, 0, 0.25); */
+  }
+
+  .bcet-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .bcet-badge-pill svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* #bcet-birthday-countdown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 180px;
+    min-width: 180px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    flex-shrink: 0;
+    box-shadow: inset 0px 0px 24px rgba(0, 0, 0, 0.4);
+  } */
+
+
+  #bcet-birthday-countdown {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 180px;
+      min-width: 180px;
+      box-sizing: border-box;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      flex-shrink: 0;
+      box-shadow: inset 0px 0px 24px rgba(0, 0, 0, 0.4);
+
+      animation: text-glitch 3s infinite;
+  }
+
+  @keyframes text-glitch {
+      0%, 85%, 100% {
+          text-shadow: none;
+      }
+
+      86% {
+          text-shadow: -2px 0 #00fff9, 2px 0 #ff1744;
+      }
+
+      87% {
+          text-shadow: 3px 0 #00fff9, -3px 0 #ff1744;
+      }
+
+      88% {
+          text-shadow: -2px 1px #00fff9, 2px -1px #ff1744;
+      }
+
+      89% {
+          text-shadow: 2px 0 #00fff9, -2px 0 #ff1744;
+      }
+
+      90% {
+          text-shadow: none;
+      }
+  }
+
+  .bcet-pill-batch {
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+  }
+
+  .bcet-pill-year {
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+    border: 1px solid rgba(2, 132, 199, 0.3);
+    font-weight: 700;
+  }
+
+  .bcet-pill-relation {
+    font-weight: 700;
+  }
+
+  .bcet-pill-relation.senior {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .bcet-pill-relation.junior {
+    background: rgba(6, 182, 212, 0.15);
+    color: #06b6d4;
+    border: 1px solid rgba(6, 182, 212, 0.35);
+  }
+
+  .bcet-pill-relation.batchmate {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+  }
+
+  .bcet-pill-dept {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+  }
+
+  .bcet-headline {
+    font-size: 14.5px;
+    color: var(--text-primary);
+    margin: 4px 0 0;
+    line-height: 1.5;
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .bcet-empty-prompt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(2, 132, 199, 0.08);
+    border: 1px dashed rgba(2, 132, 199, 0.35);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .bcet-empty-prompt svg {
+    width: 20px;
+    height: 20px;
+    color: #0284c7;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bcet-empty-prompt strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .bcet-empty-prompt p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Section content */
+  .bcet-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bcet-section-title svg {
+    width: 18px;
+    height: 18px;
+    color: #0284c7;
+  }
+
+  .bcet-bio-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .bcet-bio-text h1,
+  .bcet-bio-text h2,
+  .bcet-bio-text h3,
+  .bcet-bio-text h4 {
+    color: var(--text-primary);
+    font-weight: 700;
+    margin: 14px 0 6px 0;
+    line-height: 1.35;
+  }
+  .bcet-bio-text h1 { font-size: 18px; }
+  .bcet-bio-text h2 { font-size: 16px; }
+  .bcet-bio-text h3 { font-size: 15px; }
+  .bcet-bio-text h4 { font-size: 14px; }
+  .bcet-bio-text p {
+    margin: 0 0 10px 0;
+    color: var(--text-primary);
+    opacity: 0.9;
+  }
+  .bcet-bio-text p:last-child {
+    margin-bottom: 0;
+  }
+  .bcet-bio-text ul,
+  .bcet-bio-text ol {
+    margin: 8px 0 12px 20px;
+    padding: 0;
+    color: var(--text-primary);
+  }
+  .bcet-bio-text li {
+    margin-bottom: 4px;
+    line-height: 1.55;
+  }
+  .bcet-bio-text a {
+    color: #0284c7;
+    text-decoration: underline;
+    font-weight: 500;
+  }
+  .bcet-bio-text strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+  .bcet-bio-text code {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: #38bdf8;
+    font-family: monospace;
+  }
+  .bcet-bio-text blockquote {
+    border-left: 3px solid #0284c7;
+    margin: 10px 0;
+    padding: 6px 14px;
+    background: rgba(2, 132, 199, 0.05);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-muted);
+  }
+
+  .bcet-skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Extra items hidden by default across all sections */
+  .bcet-skill-chip.bcet-extra-skill,
+  .bcet-skill-chip.bcet-extra-hobby,
+  .bcet-timeline-item.bcet-extra-edu,
+  .bcet-project-card.bcet-extra-proj,
+  .bcet-cert-item.bcet-extra-cert,
+  .bcet-social-card.bcet-extra-social {
+    display: none !important;
+  }
+
+  /* Extra items shown when container is expanded */
+  .bcet-skills-grid.is-expanded .bcet-skill-chip.bcet-extra-skill,
+  .bcet-hobbies-grid.is-expanded .bcet-skill-chip.bcet-extra-hobby {
+    display: inline-flex !important;
+  }
+
+  .bcet-timeline-list.is-expanded .bcet-timeline-item.bcet-extra-edu {
+    display: flex !important;
+  }
+
+  .bcet-projects-grid.is-expanded .bcet-project-card.bcet-extra-proj {
+    display: flex !important;
+  }
+
+  .bcet-certifications-list.is-expanded .bcet-cert-item.bcet-extra-cert {
+    display: flex !important;
+  }
+
+  .bcet-social-links-grid.is-expanded .bcet-social-card.bcet-extra-social {
+    display: flex !important;
+  }
+
+  /* Bio collapse wrapper */
+  .bcet-bio-collapsed {
+    position: relative;
+    max-height: 175px;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+
+  .bcet-bio-collapsed:not(.is-expanded)::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 55px;
+    background: linear-gradient(to bottom, transparent, var(--card-bg));
+    pointer-events: none;
+  }
+
+  .bcet-bio-collapsed.is-expanded {
+    max-height: 4000px;
+  }
+
+  /* Universal Section Toggle Button (Matching Skills Button) */
+  .bcet-skills-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+    user-select: none;
+    text-decoration: none;
+  }
+
+  .bcet-skills-toggle-btn:hover {
+    background: var(--text-primary);
+    color: var(--card-bg);
+  }
+
+  .bcet-skills-toggle-btn svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.25s ease;
+  }
+
+  .bcet-skills-grid.is-expanded .bcet-skills-toggle-btn,
+  .bcet-hobbies-grid.is-expanded .bcet-skills-toggle-btn,
+  .bcet-skills-toggle-btn.is-expanded {
+    color: var(--card-bg);
+    background: var(--text-primary);
+  }
+
+  .bcet-skills-grid.is-expanded .bcet-skills-toggle-btn svg,
+  .bcet-hobbies-grid.is-expanded .bcet-skills-toggle-btn svg,
+  .bcet-skills-toggle-btn.is-expanded svg {
+    transform: rotate(180deg);
+  }
+
+  .bcet-toggle-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .bcet-skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.15s ease;
+  }
+
+  .bcet-skill-chip:hover {
+    color: var(--text-muted);
+  }
+
+  .bcet-skill-chip svg {
+    width: 12px;
+    height: 12px;
+    color: #0284c7;
+  }
+
+  /* Social grid */
+  .bcet-social-links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  .bcet-social-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .bcet-social-card:hover {
+    border-color: #0284c7;
+    background: rgba(2, 132, 199, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .bcet-social-card.verified-social {
+    border-color: rgba(0, 149, 255, 0.25);
+  }
+
+  .bcet-social-card.verified-social:hover {
+    border-color: #0095ff;
+    background: rgba(0, 149, 255, 0.08);
+  }
+
+  .bcet-social-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .bcet-social-card-icon.linkedin {
+    background: rgba(10, 102, 194, 0.15);
+    color: #0a66c2;
+  }
+
+  .bcet-social-card-icon.website {
+    background: rgba(2, 132, 199, 0.15);
+    color: #0284c7;
+  }
+
+  .bcet-social-card-icon.instagram {
+    background: rgba(225, 48, 108, 0.15);
+    color: #e1306c;
+  }
+
+  .bcet-social-card-icon.facebook {
+    background: rgba(24, 119, 242, 0.15);
+    color: #1877f2;
+  }
+
+  .bcet-social-card-icon.twitter {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+  }
+
+  .bcet-social-card-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .bcet-social-card-info strong {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .bcet-inline-tick {
+    width: 14px;
+    height: 14px;
+    color: #0095ff;
+  }
+
+  .bcet-social-card-info span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .bcet-external-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .bcet-bluetick-locked-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+    font-size: 12.5px;
+  }
+
+  .bcet-bluetick-locked-notice svg {
+    width: 18px;
+    height: 18px;
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bcet-bluetick-locked-notice strong {
+    color: #f59e0b;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Section Title Wrap with Action */
+  .bcet-section-title-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  /* Education Timeline */
+  .bcet-timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bcet-timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+  }
+
+  .bcet-timeline-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bcet-timeline-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bcet-timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bcet-timeline-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .bcet-timeline-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .bcet-timeline-grade {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    margin: 2px 0 0;
+  }
+
+  .bcet-timeline-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 4px 0 0;
+  }
+
+  /* Projects Grid */
+  .bcet-projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .bcet-project-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    transition: all 0.18s ease;
+  }
+
+  .bcet-project-card:hover {
+    border-color: #0284c7;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  }
+
+  .bcet-project-cover {
+    width: 100%;
+    height: 140px;
+    overflow: hidden;
+    background: #0f172a;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .bcet-project-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bcet-project-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .bcet-project-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bcet-project-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .bcet-project-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+    flex: 1;
+  }
+
+  .bcet-project-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .bcet-project-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Certifications List */
+  .bcet-certifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bcet-cert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    transition: border-color 0.15s ease;
+  }
+
+  .bcet-cert-item:hover {
+    border-color: #0284c7;
+  }
+
+  .bcet-cert-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(2, 132, 199, 0.12);
+    color: #0284c7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bcet-cert-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bcet-cert-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bcet-cert-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .bcet-cert-org {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .bcet-cert-id {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+  }
+
+  .bcet-cert-id code {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 11.5px;
+  }
+
+  .bcet-cert-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 600px) {
+    .bcet-portfolio-banner {
+      height: 140px;
+    }
+
+    .bcet-header-card {
+      padding-top: 0 !important;
+    }
+
+    .bcet-avatar-wrapper {
+      width: 84px;
+      height: 84px;
+      min-width: 84px;
+      margin-top: -42px;
+    }
+
+    .bcet-avatar-wrapper-border {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border: 4px solid var(--card-bg);
+    }
+
+    .bcet-avatar-ce-badge {
+      width: 26px;
+      height: 26px;
+      bottom: -2px;
+      right: -2px;
+      border: 2px solid var(--card-bg);
+    }
+
+    .bcet-avatar-ce-badge svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--card-bg);
+    }
+
+    /* .bcet-avatar-placeholder {
             font-size: 26px;
         } */
 
-        .bcet-portfolio-card {
-            padding: 18px 14px;
-        }
-
-        .bcet-student-name {
-            font-size: 20px;
-        }
-
-        .bcet-header-actions {
-            width: 100%;
-        }
-
-        .bcet-header-actions a,
-        .bcet-header-actions button {
-            flex: 1;
-            justify-content: center;
-        }
+    .bcet-portfolio-card {
+      padding: 18px 14px;
     }
+
+    .bcet-student-name {
+      font-size: 20px;
+    }
+
+    .bcet-header-actions {
+      width: 100%;
+    }
+
+    .bcet-header-actions a,
+    .bcet-header-actions button {
+      flex: 1;
+      justify-content: center;
+    }
+    #bcet-birthday-countdown {
+      width: 180px;
+      min-width: 180px;
+      font-size: 12px;
+    }
+  }
 </style>
 
 <script>
-function togglePortfolioSkills() {
-    const grid = document.getElementById('bcet-skills-grid');
-    const btn = document.getElementById('skills-toggle-btn');
-    const textSpan = document.getElementById('skills-toggle-text');
-
+  function togglePortfolioSkills() {
+    const grid = document.getElementById("bcet-skills-grid");
+    const btn = document.getElementById("skills-toggle-btn");
+    const textSpan = document.getElementById("skills-toggle-text");
     if (!grid || !btn || !textSpan) return;
+    const isExpanded = grid.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+  }
 
-    const isExpanded = grid.classList.toggle('is-expanded');
-    textSpan.textContent = isExpanded ? 'Show Less' : btn.getAttribute('data-more-text');
-}
+  function togglePortfolioHobbies() {
+    const grid = document.getElementById("bcet-hobbies-grid");
+    const btn = document.getElementById("hobbies-toggle-btn");
+    const textSpan = document.getElementById("hobbies-toggle-text");
+    if (!grid || !btn || !textSpan) return;
+    const isExpanded = grid.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+  }
+
+  function togglePortfolioEducation() {
+    const list = document.getElementById("bcet-edu-list");
+    const btn = document.getElementById("edu-toggle-btn");
+    const textSpan = document.getElementById("edu-toggle-text");
+    if (!list || !btn || !textSpan) return;
+    const isExpanded = list.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+  }
+
+  function togglePortfolioProjects() {
+    const grid = document.getElementById("bcet-projects-grid");
+    const btn = document.getElementById("proj-toggle-btn");
+    const textSpan = document.getElementById("proj-toggle-text");
+    if (!grid || !btn || !textSpan) return;
+    const isExpanded = grid.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+  }
+
+  function togglePortfolioCertifications() {
+    const list = document.getElementById("bcet-certifications-list");
+    const btn = document.getElementById("cert-toggle-btn");
+    const textSpan = document.getElementById("cert-toggle-text");
+    if (!list || !btn || !textSpan) return;
+    const isExpanded = list.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+  }
+
+  function togglePortfolioBio() {
+    const wrap = document.getElementById("bcet-bio-wrap");
+    const btn = document.getElementById("bio-toggle-btn");
+    const textSpan = document.getElementById("bio-toggle-text");
+    if (!wrap || !btn || !textSpan) return;
+    const isExpanded = wrap.classList.toggle("is-expanded");
+    btn.classList.toggle("is-expanded", isExpanded);
+    textSpan.textContent = isExpanded ? "Show Less" : "Show More";
+  }
+
+  function initSocialLinksToggle() {
+    const grid = document.getElementById("bcet-social-links-grid");
+    if (!grid) return;
+    const cards = grid.querySelectorAll(".bcet-social-card");
+    if (cards.length <= 4) return;
+
+    cards.forEach((card, idx) => {
+      if (idx >= 4) {
+        card.classList.add("bcet-extra-social");
+      }
+    });
+
+    const extraCount = cards.length - 4;
+    const wrap = document.createElement("div");
+    wrap.className = "bcet-toggle-wrap";
+    wrap.style.cssText = "grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 14px;";
+    wrap.innerHTML = `
+      <button type="button" class="bcet-skills-toggle-btn" id="social-toggle-btn" data-more-text="+${extraCount} Show More">
+        <span id="social-toggle-text">+${extraCount} Show More</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+    `;
+
+    const footer = grid.querySelector('div[style*="grid-column: 1 / -1"]');
+    if (footer) {
+      grid.insertBefore(wrap, footer);
+    } else {
+      grid.appendChild(wrap);
+    }
+
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    const btn = document.getElementById("social-toggle-btn");
+    const textSpan = document.getElementById("social-toggle-text");
+    if (btn && textSpan) {
+      btn.addEventListener("click", () => {
+        const isExpanded = grid.classList.toggle("is-expanded");
+        btn.classList.toggle("is-expanded", isExpanded);
+        textSpan.textContent = isExpanded ? "Show Less" : btn.getAttribute("data-more-text");
+      });
+    }
+  }
+
+  function initBioCollapsible() {
+    const wrap = document.getElementById("bcet-bio-wrap");
+    const toggleWrap = document.getElementById("bio-toggle-wrap");
+    const rendered = document.getElementById("bcet-bio-rendered");
+    if (!wrap || !rendered || !toggleWrap) return;
+    if (rendered.scrollHeight > 175) {
+      wrap.classList.add("bcet-bio-collapsed");
+      toggleWrap.style.display = "flex";
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+  }
 </script>
 
+<script>
+  
+(function () {
+  function initBirthdayCountdown() {
+    const badge = document.getElementById("bcet-birthday-countdown");
+
+    if (!badge || badge.dataset.initialized === "true") return;
+    badge.dataset.initialized = "true";
+
+    const dob = badge.dataset.dob;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob || "");
+
+    if (!match) {
+      badge.textContent = "🎂 Birthday unavailable";
+      return;
+    }
+
+    const birthMonth = Number(match[2]) - 1;
+    const birthDay = Number(match[3]);
+
+    function updateBirthdayCountdown() {
+      const now = new Date();
+      const thisBirthday = new Date(
+        now.getFullYear(),
+        birthMonth,
+        birthDay,
+        0, 0, 0, 0
+      );
+
+      const isBirthday =
+        now.getMonth() === birthMonth &&
+        now.getDate() === birthDay;
+
+      if (isBirthday) {
+        badge.textContent = "🎉 It's my Birthday Today! 🎂";
+        return;
+      }
+
+      let nextBirthday = thisBirthday;
+
+      if (now >= thisBirthday) {
+        nextBirthday = new Date(
+          now.getFullYear() + 1,
+          birthMonth,
+          birthDay,
+          0, 0, 0, 0
+        );
+      }
+
+      const remaining = nextBirthday.getTime() - now.getTime();
+
+      if (remaining <= 0) {
+        badge.textContent = "🎉 It's my Birthday Today! 🎂";
+        return;
+      }
+
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+
+      badge.textContent =
+        `B'Day 🎂: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    updateBirthdayCountdown();
+    setInterval(updateBirthdayCountdown, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBirthdayCountdown);
+  } else {
+    initBirthdayCountdown();
+  }
+})();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    try {
+      const bioRawEl = document.getElementById("portfolio-bio-raw");
+      const bioRendered = document.getElementById("bcet-bio-rendered");
+      if (bioRawEl && bioRendered && window.marked && window.DOMPurify) {
+        const rawContent = JSON.parse(bioRawEl.textContent);
+        if (rawContent && rawContent.trim()) {
+          bioRendered.innerHTML = DOMPurify.sanitize(marked.parse(rawContent));
+        }
+      }
+    } catch (e) {
+      console.warn("Bio markdown render notice:", e);
+    }
+
+    initBioCollapsible();
+    initSocialLinksToggle();
+  });
+</script>
 {% endblock %}

@@ -11,36 +11,31 @@
             <h1 class="bcet-hero-title">Campus Communities &amp; Portfolios</h1>
             <p class="bcet-hero-desc">Explore official student organizations, technical teams, sports clubs, and showcase student portfolios across BCET.</p>
         </div>
-        <div class="bcet-hero-actions">
-            {% if request.user.is_authenticated %}
-                <a href="{% url 'student_portfolio_profile' username=request.user.username %}" class="bcet-hero-btn">
-                    <i data-lucide="user"></i>
-                    <span>My Portfolio</span>
-                </a>
-            {% else %}
-                <a href="{% url 'create_portfolio_account' %}" class="bcet-hero-btn">
-                    <i data-lucide="sparkles"></i>
-                    <span>Create Portfolio</span>
-                </a>
-            {% endif %}
-        </div>
+        {% if not request.user.is_authenticated %}
+            <div class="bcet-hero-actions">
+                    <a href="{% url 'create_portfolio_account' %}" class="bcet-hero-btn">
+                        <i data-lucide="sparkles"></i>
+                        <span>Create Portfolio</span>
+                    </a>
+            </div>
+        {% endif %}
     </div>
     <!-- Category filter tabs -->
     <div class="bcet-category-nav">
         <div class="bcet-tabs-container">
-            <button type="button" class="bcet-nav-tab is-active" data-tab="all" onclick="filterCategoryTab('all', this)">
+            <button type="button" class="bcet-nav-tab is-active" data-tab="all" onclick="filterCategoryTab('all', this)" title="All">
                 <i data-lucide="layout-grid"></i>
                 <span>All</span>
             </button>
-            <button type="button" class="bcet-nav-tab" data-tab="tech" onclick="filterCategoryTab('tech', this)">
+            <button type="button" class="bcet-nav-tab" data-tab="tech" onclick="filterCategoryTab('tech', this)" title="Tech Club">
                 <i data-lucide="code-2"></i>
                 <span>Tech</span>
             </button>
-            <button type="button" class="bcet-nav-tab" data-tab="sports" onclick="filterCategoryTab('sports', this)">
+            <button type="button" class="bcet-nav-tab" data-tab="sports" onclick="filterCategoryTab('sports', this)" title="Sports Club">
                 <i data-lucide="trophy"></i>
                 <span>Sports</span>
             </button>
-            <button type="button" class="bcet-nav-tab" data-tab="social" onclick="filterCategoryTab('social', this)">
+            <button type="button" class="bcet-nav-tab" data-tab="social" onclick="filterCategoryTab('social', this)" title="Students Portfolios">
                 <i data-lucide="users"></i>
                 <span>Social</span>
             </button>
@@ -100,13 +95,26 @@
                                 <a href="{% url 'student_portfolio_profile' username=port.user.username %}" class="bcet-club-link">
                                     <div class="bcet-club-avatar {% if port.is_bluetick and port.profile_pic.url %}bcet-avatar-wrapper-bluetick{% endif %}">
                                         {% if port.profile_pic %}
-                                            <img src="{{ port.profile_pic.url }}" alt="{{ port.display_name }}" {% if port.is_bluetick and port.profile_pic.url %}class="bcet-avatar-img-bluetick"{% endif %}>
+                                            <img
+                                                src="{{ port.profile_pic.url }}" 
+                                                alt="{{ port.display_name }}" 
+                                                {% if port.is_bluetick and port.profile_pic.url %}class="bcet-avatar-img-bluetick"{% endif %}>
                                         {% else %}
-                                            <img src="{% static 'img/defult.jpeg' %}" alt="{{ port.display_name }}" {% if port.is_bluetick and port.profile_pic.url %}class="bcet-avatar-img-bluetick"{% endif %}>
+                                            <img
+                                                src="{% static 'img/defult.jpeg' %}" 
+                                                alt="{{ port.display_name }}" 
+                                                {% if port.is_bluetick and port.profile_pic.url %}class="bcet-avatar-img-bluetick"{% endif %}>
                                             <!-- <span>{{ port.user.username|slice:":2"|upper }}</span> -->
                                         {% endif %}
+                                    
+                                        {% if port.is_cr %}
+                                        <div class="bcet-avatar-ce-badge cr-badge" title="Class Representative">
+                                            <p>CR</p>
+                                        </div>
+                                    {% endif %}
                                     </div>
                                 </a>
+
                             </div>
 
                             <!-- Student details -->
@@ -119,7 +127,7 @@
                                 <span class="bcet-club-username">
                                     @{{ port.user.username }}
                                     {% if port.is_bluetick %}
-                                        <i data-lucide="badge-check" style="color: #0095FF; width: 14px; height: 14px; margin-left: 2px; vertical-align: middle;"></i>
+                                        <span id="blue-tick" class="blue-tick-user"><i data-lucide="badge-check"></i></span>
                                     {% endif %}
                                 </span>
                             </div>
@@ -151,7 +159,13 @@
                                 {% if port.skills_list %}
                                     <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px;">
                                         {% for skill in port.skills_list|slice:":3" %}
+  
                                             <a href="https://www.google.com/search?q=What+is+{{ skill|urlencode }}?" target="_blank" class="bcet-skill-tag" title="{{skill}}">
+                                                <i
+                                                    class="bcet-skill-icon"
+                                                    data-skill-icon="{{ skill|escape }}"
+                                                    aria-hidden="true"
+                                                ></i>  
                                                 {{ skill }}
                                             </a>
                                         {% endfor %}
@@ -315,18 +329,17 @@ document.addEventListener("DOMContentLoaded", function() {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: #0284c7;
         color: #ffffff;
         padding: 10px 18px;
         border-radius: 9px;
         font-size: 13.5px;
         font-weight: 600;
         text-decoration: none;
-        transition: background-color 0.15s ease;
+        border: 1px solid var(--border-color);
     }
 
     .bcet-hero-btn:hover {
-        background: #0369a1;
+        border: 1px solid var(--text-muted);
     }
 
     .bcet-hero-btn svg {
@@ -370,13 +383,19 @@ document.addEventListener("DOMContentLoaded", function() {
 
     .bcet-nav-tab:hover {
         color: var(--text-primary);
-        background: rgba(255, 255, 255, 0.04);
+        box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.4),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.05);
     }
 
     .bcet-nav-tab.is-active {
-        background: #0284c7;
-        color: #ffffff;
-        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+        color: var(--text-primary);
+        box-shadow:
+            inset 0 3px 7px rgba(0, 0, 0, 0.4),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+        text-shadow:
+            0 1px 1px rgba(255, 255, 255, 0.15),
+            0 -1px 1px rgba(0, 0, 0, 0.25);
     }
 
     .bcet-nav-tab svg {
@@ -466,16 +485,32 @@ document.addEventListener("DOMContentLoaded", function() {
     .profile-banner {
         width: 100%;
         height: 75px;
-        background: var(--card-bg);
+        background: var(--text-primary);
         position: relative;
         overflow: hidden;
+    }
+
+    .profile-banner::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        content: "";
+        background: linear-gradient(
+                180deg, rgba(0, 0, 0, 0.15)
+                0%, var(--card-bg, #1b1b1b) 100%
+            );
+        pointer-events: none;
     }
 
     .bcet-mini-banner::after {
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.45) 100%);
+        content: "";
+        background: linear-gradient(
+                180deg, rgba(0, 0, 0, 0.15)
+                0%, var(--card-bg, #1b1b1b) 100%
+            );
         pointer-events: none;
     }
 
@@ -657,7 +692,17 @@ document.addEventListener("DOMContentLoaded", function() {
         text-decoration: none;
         background: rgba(255, 255, 255, 0.02);
     }
-
+    .bcet-skill-tag i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 10px;
+        height: 10px;
+        font-size: 10px;
+        line-height: 1;
+        color: #0284c7;
+    }
     .bcet-club-desc {
         font-size: 13px;
         line-height: 1.5;
@@ -750,5 +795,37 @@ document.addEventListener("DOMContentLoaded", function() {
             grid-template-columns: 1fr;
         }
     }
+
+    /* CR-Badge */
+    .bcet-card-head {
+        position: relative;
+    }
+
+    .bcet-avatar-ce-badge.cr-badge{
+        position: absolute;
+        left: 53px;
+        bottom: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        gap: 4px;
+        padding: 5px 9px;
+        border-radius: 50%;
+        background-color: #f59e0b;
+        color: #ffffff;
+        border: 3px solid var(--card-bg);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+      /* CR-Badge */
+  .bcet-avatar-ce-badge.cr-badge p{
+      font-size: 11px;
+      font-weight: 1000;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+  }
+
 </style>
 {% endblock %}

@@ -339,8 +339,11 @@
             } catch (e) { console.error('Notice parse error:', e); }
         }
 
-        // check holiday
-        if (cachedRoutine && !hasHoliday && (!hasExistingRows || !navigator.onLine)) {
+        const firstTimeCell = document.querySelector('.routine-table tbody tr .time-cell');
+        const isTimeMissing = firstTimeCell && (!firstTimeCell.textContent.trim() || firstTimeCell.textContent.trim() === '-');
+
+        // render cached routine
+        if (cachedRoutine && !hasHoliday && (!hasExistingRows || isTimeMissing || !navigator.onLine)) {
             try {
                 renderRoutineTable(JSON.parse(cachedRoutine), curYear, curSec, curDay);
             } catch (e) { console.error('Routine parse error:', e); }

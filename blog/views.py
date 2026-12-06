@@ -1,31 +1,68 @@
-from django.http import request
+
 import os
-import datetime
-from django.conf import settings
-from django.shortcuts import render, redirect, HttpResponse,  get_object_or_404
-from django.contrib import messages
-from django.contrib.auth import (
-    authenticate, login as auth_login, logout as auth_logout,
-    get_user_model, update_session_auth_hash
-)
-from django.utils import timezone
-from django.http import JsonResponse
-from django.db.models import Q
-from .models import (
-    Branch, AcademicYear, Pooling, Faculty, InductionProgram, RoutineSlot, 
-    MessTiming, DailyMessMenu, Feedback, Section, Notes, Course, Subject, 
-    PYQ, Assignment, Notice, Community, CommunityGroupType, 
-    CommunityPost, CommunityPostImage, StudentPortfolio
-)
-from .routine_utils import (
-    read_routine_csv, get_routine_file_version, get_filtered_routine_csv,
-    evaluate_slot_status
-)
-from urllib.parse import urlparse
-from django.contrib.auth.decorators import login_required
 import re
 import random
-from django.core.mail import send_mail
+from datetime import datetime, time
+from urllib.parse import urlparse
+
+from django.conf import settings
+from django.shortcuts import (
+    render,
+    redirect,
+    HttpResponse,
+    get_object_or_404,
+)
+from django.urls import reverse
+from django.contrib import messages
+from django.contrib.auth import (
+    authenticate,
+    login as auth_login,
+    logout as auth_logout,
+    get_user_model,
+    update_session_auth_hash,
+)
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db.models import Q, Case, When, F, IntegerField
+from django.http import JsonResponse
+from django.utils import timezone
+from django.utils.html import escape
+
+from .models import (
+    Branch,
+    AcademicYear,
+    Pooling,
+    Faculty,
+    InductionProgram,
+    RoutineSlot,
+    MessTiming,
+    DailyMessMenu,
+    Feedback,
+    Section,
+    Notes,
+    Course,
+    Subject,
+    PYQ,
+    Assignment,
+    Notice,
+    Community,
+    CommunityGroupType,
+    CommunityPost,
+    CommunityPostImage,
+    StudentPortfolio,
+    StudentCertification,
+    StudentProject,
+    StudentEducation,
+    StudentCustomLink,
+)
+
+from .routine_utils import (
+    read_routine_csv,
+    get_routine_file_version,
+    get_filtered_routine_csv,
+    evaluate_slot_status,
+)
+
 from .email_content import (
     send_signup_otp_email,
     send_verification_success_email,
@@ -34,11 +71,8 @@ from .email_content import (
     send_password_reset_otp_email,
     send_password_reset_success_email,
     send_email_change_otp,
-    send_email_changed_success
+    send_email_changed_success,
 )
-from django.db.models import Case, When, F, IntegerField
-from datetime import date, datetime, time, timedelta
-from decouple import config
 
 User = get_user_model()
 
@@ -74,29 +108,11 @@ RESTRICTED_USERNAMES = {
 }
 
 # Student email pattern
-STUDENT_EMAIL_REGEX = config('STUDENT_EMAIL_REGEX') 
-
+STUDENT_EMAIL_REGEX = settings.STUDENT_EMAIL_REGEX_
 
 # Club email pattern
-CLUB_EMAIL_REGEX = config('CLUB_EMAIL_REGEX')
+CLUB_EMAIL_REGEX = settings.CLUB_EMAIL_REGEX_
 
-# Greeting Function
-def get_greeting(request):
-    now = timezone.localtime()
-    current_hour = now.hour
-    username = "BCETians"
-
-    if request.user.username:
-        username = f'@{request.user.username}'
-
-    if 4 <= current_hour < 12:
-        greeting = "Good Morning"
-    elif 12 <= current_hour < 17:
-        greeting = "Good Afternoon"
-    else:
-        greeting = "Good Evening"
-
-    return HttpResponse(f"<strong>{greeting}, <span>{username}</span></strong>")
 
 DAYS_MAP = {
     0: ('MON', 'Monday'),
@@ -157,15 +173,22 @@ def group_evaluated_csv_slots(slots, target_day, target_time, current_day):
         if s.get('start_time'):
             try:
                 parts = s['start_time'].split(':')
-                st_obj = datetime.time(int(parts[0]), int(parts[1]))
+                st_obj = time(int(parts[0]), int(parts[1]))
             except Exception:
                 pass
         if s.get('end_time'):
             try:
                 parts = s['end_time'].split(':')
-                et_obj = datetime.time(int(parts[0]), int(parts[1]))
+                et_obj = time(int(parts[0]), int(parts[1]))
             except Exception:
                 pass
+
+        # format slot time
+        time_display = ""
+        if st_obj and et_obj:
+            time_display = f"{st_obj.strftime('%I:%M %p').lstrip('0')} - {et_obj.strftime('%I:%M %p').lstrip('0')}"
+        elif s.get('start_time') and s.get('end_time'):
+            time_display = f"{s['start_time']} - {s['end_time']}"
 
         evaluated.append({
             'start_slot_number': s['slot_number'],
@@ -173,6 +196,7 @@ def group_evaluated_csv_slots(slots, target_day, target_time, current_day):
             'slot_number_display': f"Slot {s['slot_number']}",
             'start_time': st_obj or s['start_time'],
             'end_time': et_obj or s['end_time'],
+            'time_display': time_display,
             'subject_code': s['subject_code'],
             'subject_name': s['subject_name'],
             'faculty_code': fac_code_clean,
@@ -293,8 +317,38 @@ def home(request):
     # Fetch Today Routine from CSV
     all_sections = Section.objects.all()
     all_years = AcademicYear.objects.all()
-    selected_sec = request.GET.get('sec', 'CSE - A')
-    selected_year = request.GET.get('year', '1')
+    selected_sec = request.GET.get('sec')
+    selected_year = request.GET.get('year')
+    user_portfolio = None
+    user_year_group = '1_2'
+
+    # get user profile
+    if request.user.is_authenticated:
+        try:
+            user_portfolio = getattr(request.user, 'student_portfolio', None)
+        except Exception:
+            user_portfolio = None
+
+    if user_portfolio:
+        calc_yr = user_portfolio.calculated_academic_year
+        yr_num = 1
+        if user_portfolio.current_semester:
+            yr_num = min(4, max(1, (user_portfolio.current_semester + 1) // 2))
+        elif calc_yr and calc_yr[0] in '1234':
+            yr_num = int(calc_yr[0])
+
+        if yr_num in [3, 4]:
+            user_year_group = '3_4'
+
+        if not selected_year:
+            selected_year = str(yr_num)
+        if not selected_sec and user_portfolio.section:
+            selected_sec = user_portfolio.section
+
+    if not selected_sec:
+        selected_sec = 'CSE - A'
+    if not selected_year:
+        selected_year = '1'
         
     csv_slots = get_filtered_routine_csv(year_filter=selected_year, sec_filter=selected_sec, day_filter=today_day_code)
     evaluated_routine = group_evaluated_csv_slots(csv_slots, today_day_code, today_time, today_day_code)
@@ -391,11 +445,13 @@ def home(request):
         'notice': notice,
         'active_club_events': active_club_events,
         'recent_club_posts': recent_club_posts,
+        'user_portfolio': user_portfolio,
+        'user_year_group': user_year_group,
     }
     return render(request, 'blog/home.html', context)
 
 # Fetch search results
-def get_search_data(query):
+def get_search_data(query, request=None):
     query = (query or '').strip()
     query_lower = query.lower()
     terms = [t for t in query.split() if t]
@@ -413,17 +469,39 @@ def get_search_data(query):
     post_results = None
 
     if query:
+        # check day lookup
         day_code = DAY_LOOKUP.get(query_lower)
         if day_code:
             mess_results = DailyMessMenu.objects.filter(day_of_week=day_code)
             routine_results = RoutineSlot.objects.filter(day=day_code)
 
+        # check year query
         if any(w in query_lower for w in ['1st', 'first', '1']):
             r_1st = RoutineSlot.objects.filter(section_name__name__icontains='1st')
             routine_results = (routine_results | r_1st).distinct() if routine_results else r_1st
         elif any(w in query_lower for w in ['2nd', 'second', '2']):
             r_2nd = RoutineSlot.objects.filter(section_name__name__icontains='2nd')
             routine_results = (routine_results | r_2nd).distinct() if routine_results else r_2nd
+
+        # check section names
+        sec_match_patterns = [
+            ('CSE - A', ['section a', 'sec a', 'cse a', 'cse-a', 'cse - a']),
+            ('CSE - B', ['section b', 'sec b', 'cse b', 'cse-b', 'cse - b']),
+            ('CSE - C', ['section c', 'sec c', 'cse c', 'cse-c', 'cse - c']),
+            ('AIML', ['aiml']),
+            ('ECE+EE', ['ece', 'ee', 'ece+ee', 'ece + ee']),
+            ('IT+ME+CE', ['it', 'me', 'ce', 'it+me+ce', 'mechanical', 'civil']),
+            ('BBA', ['bba']),
+        ]
+        matched_section_name = None
+        for sec_canonical, sec_aliases in sec_match_patterns:
+            if any(re.search(rf'\b{re.escape(alias)}\b', query_lower) for alias in sec_aliases):
+                matched_section_name = sec_canonical
+                break
+
+        if matched_section_name:
+            r_sec = RoutineSlot.objects.filter(section_name__name__icontains=matched_section_name)
+            routine_results = (routine_results | r_sec).distinct() if routine_results else r_sec
 
         fac_q = Q(name__icontains=query) | Q(short_code__icontains=query) | Q(designation__icontains=query)
         for w in terms:
@@ -538,23 +616,208 @@ def get_search_data(query):
         community_results = Community.objects.filter(Q(is_active=True) & comm_q).select_related('group_type', 'user').distinct()[:15]
 
         # Student portfolios search
-        port_q = (
-            Q(full_name__icontains=query) |
-            Q(user__username__icontains=query) |
-            Q(department__icontains=query) |
-            Q(headline__icontains=query) |
-            Q(bio__icontains=query) |
-            Q(skills__icontains=query) |
-            Q(batch_year__icontains=query)
+        viewer_portfolio = None
+        if request and request.user.is_authenticated:
+            try:
+                viewer_portfolio = getattr(request.user, 'student_portfolio', None)
+            except Exception:
+                viewer_portfolio = None
+
+        # detect special keywords
+        is_senior = bool(re.search(r'\b(senior|seniors)\b', query_lower))
+        is_junior = bool(re.search(r'\b(junior|juniors)\b', query_lower))
+        is_batchmate = bool(re.search(r'\b(batchmate|batchmates|classmate|classmates)\b', query_lower))
+        is_passout = bool(re.search(r'\b(passout|passouts|alumni|graduated|graduate)\b', query_lower))
+        is_male = bool(re.search(r'\b(male|boy|boys|men)\b', query_lower))
+        is_female = bool(re.search(r'\b(female|girl|girls|women)\b', query_lower))
+
+        is_yr_1 = bool(re.search(r'\b(1st\s*year|1st\s*yr|first\s*year)\b', query_lower))
+        is_yr_2 = bool(re.search(r'\b(2nd\s*year|2nd\s*yr|second\s*year)\b', query_lower))
+        is_yr_3 = bool(re.search(r'\b(3rd\s*year|3rd\s*yr|third\s*year)\b', query_lower))
+        is_yr_4 = bool(re.search(r'\b(4th\s*year|4th\s*yr|fourth\s*year|final\s*year)\b', query_lower))
+
+        year_digits_match = re.findall(r'\b(202[0-9]|203[0-5])\b', query_lower)
+
+        # base student queryset
+        port_base = StudentPortfolio.objects.filter(is_public=True, is_block=False).select_related('user')
+
+        # check smart filter
+        has_smart_filter = (
+            is_senior or is_junior or is_batchmate or is_passout or
+            is_male or is_female or is_yr_1 or is_yr_2 or is_yr_3 or is_yr_4 or
+            matched_section_name or year_digits_match
         )
-        for w in terms:
-            port_q |= (
-                Q(full_name__icontains=w) |
-                Q(user__username__icontains=w) |
-                Q(department__icontains=w) |
-                Q(skills__icontains=w)
+
+        curr_year = timezone.now().year
+        curr_month = timezone.now().month
+        curr_acad_start = curr_year if curr_month >= 7 else (curr_year - 1)
+
+        if has_smart_filter:
+            # check senior filter
+            if is_senior:
+                if viewer_portfolio and viewer_portfolio.is_academic_setup:
+                    if viewer_portfolio.admission_year:
+                        port_base = port_base.filter(
+                            Q(admission_year__lt=viewer_portfolio.admission_year) |
+                            Q(is_graduated=True)
+                        ).exclude(pk=viewer_portfolio.pk)
+                    elif viewer_portfolio.current_semester:
+                        port_base = port_base.filter(
+                            Q(current_semester__gt=viewer_portfolio.current_semester) |
+                            Q(is_graduated=True)
+                        ).exclude(pk=viewer_portfolio.pk)
+                    else:
+                        port_base = port_base.filter(Q(current_semester__in=[5, 6, 7, 8]) | Q(is_graduated=True))
+                else:
+                    port_base = port_base.filter(Q(current_semester__in=[5, 6, 7, 8]) | Q(is_graduated=True))
+
+            # check junior filter
+            if is_junior:
+                if viewer_portfolio and viewer_portfolio.is_academic_setup:
+                    if viewer_portfolio.admission_year:
+                        port_base = port_base.filter(
+                            admission_year__gt=viewer_portfolio.admission_year,
+                            is_graduated=False
+                        ).exclude(pk=viewer_portfolio.pk)
+                    elif viewer_portfolio.current_semester:
+                        port_base = port_base.filter(
+                            current_semester__lt=viewer_portfolio.current_semester,
+                            is_graduated=False
+                        ).exclude(pk=viewer_portfolio.pk)
+                    else:
+                        port_base = port_base.filter(current_semester__in=[1, 2, 3, 4], is_graduated=False)
+                else:
+                    port_base = port_base.filter(current_semester__in=[1, 2, 3, 4], is_graduated=False)
+
+            # check batchmate filter
+            if is_batchmate:
+                if viewer_portfolio and viewer_portfolio.is_academic_setup:
+                    bm_q = Q()
+                    if viewer_portfolio.admission_year:
+                        bm_q |= Q(admission_year=viewer_portfolio.admission_year)
+                    if viewer_portfolio.batch_year:
+                        bm_q |= Q(batch_year=viewer_portfolio.batch_year)
+                    if viewer_portfolio.current_semester:
+                        bm_q |= Q(current_semester=viewer_portfolio.current_semester)
+                    port_base = port_base.filter(bm_q).exclude(pk=viewer_portfolio.pk)
+                else:
+                    port_base = port_base.filter(is_graduated=False)
+
+            # check passout filter
+            if is_passout:
+                port_base = port_base.filter(Q(is_graduated=True) | Q(current_semester__gt=8))
+
+            # check gender filter
+            if is_male and not is_female:
+                port_base = port_base.filter(gender__iexact='Male')
+            elif is_female and not is_male:
+                port_base = port_base.filter(gender__iexact='Female')
+
+            # check academic year
+            if is_yr_1:
+                port_base = port_base.filter(Q(current_semester__in=[1, 2]) | Q(admission_year=curr_acad_start))
+            elif is_yr_2:
+                port_base = port_base.filter(Q(current_semester__in=[3, 4]) | Q(admission_year=curr_acad_start - 1))
+            elif is_yr_3:
+                port_base = port_base.filter(Q(current_semester__in=[5, 6]) | Q(admission_year=curr_acad_start - 2))
+            elif is_yr_4:
+                port_base = port_base.filter(Q(current_semester__in=[7, 8]) | Q(admission_year=curr_acad_start - 3))
+
+            # check year numbers
+            if year_digits_match:
+                yd = int(year_digits_match[0])
+                port_base = port_base.filter(Q(admission_year=yd) | Q(batch_year__icontains=str(yd)))
+
+            # check matched section
+            if matched_section_name:
+                port_base = port_base.filter(section__icontains=matched_section_name)
+
+            # check extra words
+            ignored_words = {
+                'senior', 'seniors', 'junior', 'juniors', 'batchmate', 'batchmates',
+                'classmate', 'classmates', 'passout', 'passouts', 'alumni', 'graduated',
+                'male', 'female', 'boy', 'boys', 'girl', 'girls', 'men', 'women',
+                'section', 'sec', 'year', 'yr', '1st', '2nd', '3rd', '4th', 'first', 'second', 'third', 'fourth'
+            }
+            extra_terms = [t for t in terms if t.lower() not in ignored_words and not t.isdigit()]
+           
+            if extra_terms:
+                extra_q = Q()
+
+                for w in extra_terms:
+                    extra_q |= (
+                        Q(full_name__icontains=w) |
+                        Q(user__username__icontains=w) |
+                        Q(department__icontains=w) |
+                        Q(skills__icontains=w) |
+                        Q(hobbies__icontains=w) |
+                        Q(bio__icontains=w) |
+                        Q(headline__icontains=w) |
+                        Q(educations__institution__icontains=w) |
+                        Q(educations__degree__icontains=w) |
+                        Q(educations__field_of_study__icontains=w) |
+                        Q(educations__grade_or_cgpa__icontains=w) |
+                        Q(certifications__name__icontains=w) |
+                        Q(certifications__issuing_organization__icontains=w) |
+                        Q(certifications__credential_id__icontains=w) |
+                        Q(projects__title__icontains=w) |
+                        Q(projects__description__icontains=w) |
+                        Q(projects__skills_used__icontains=w) |
+                        Q(custom_links__title__icontains=w)
+                    )
+
+                port_base = port_base.filter(extra_q)
+
+            portfolio_results = port_base.distinct()[:25]
+        else:
+            # general portfolio search
+            port_q = (
+                Q(full_name__icontains=query) |
+                Q(user__username__icontains=query) |
+                Q(department__icontains=query) |
+                Q(headline__icontains=query) |
+                Q(bio__icontains=query) |
+                Q(skills__icontains=query) |
+                Q(hobbies__icontains=query) |
+                Q(section__icontains=query) |
+                Q(gender__iexact=query) |
+                Q(batch_year__icontains=query) |
+
+                Q(educations__institution__icontains=query) |
+                Q(educations__degree__icontains=query) |
+                Q(educations__field_of_study__icontains=query) |
+                Q(educations__grade_or_cgpa__icontains=query) |
+
+                Q(certifications__name__icontains=query) |
+                Q(certifications__issuing_organization__icontains=query) |
+                Q(certifications__credential_id__icontains=query) |
+
+                Q(projects__title__icontains=query) |
+                Q(projects__description__icontains=query) |
+                Q(projects__skills_used__icontains=query) |
+
+                Q(custom_links__title__icontains=query)
             )
-        portfolio_results = StudentPortfolio.objects.filter(Q(is_public=True, is_block=False) & port_q).select_related('user').distinct()[:15]
+
+            for w in terms:
+                port_q |= (
+                    Q(full_name__icontains=w) |
+                    Q(user__username__icontains=w) |
+                    Q(department__icontains=w) |
+                    Q(skills__icontains=w) |
+                    Q(hobbies__icontains=w) |
+                    Q(section__icontains=w) |
+                    Q(educations__institution__icontains=w) |
+                    Q(educations__degree__icontains=w) |
+                    Q(educations__field_of_study__icontains=w) |
+                    Q(certifications__name__icontains=w) |
+                    Q(certifications__issuing_organization__icontains=w) |
+                    Q(projects__title__icontains=w) |
+                    Q(projects__skills_used__icontains=w) |
+                    Q(custom_links__title__icontains=w)
+                )
+
+            portfolio_results = port_base.filter(port_q).distinct()[:25]
 
         post_q = (
             Q(title__icontains=query) |
@@ -589,14 +852,14 @@ def get_search_data(query):
 # Live search view
 def live_search(request):
     query = (request.GET.get('q') or request.GET.get('query') or '').strip()
-    data = get_search_data(query)
+    data = get_search_data(query, request=request)
     data['query'] = query
     return render(request, 'blog/includes/live_search_results.html', data)
 
 # Search page view
 def search(request):
     query = (request.GET.get('q') or request.GET.get('query') or '').strip()
-    data = get_search_data(query)
+    data = get_search_data(query, request=request)
     data['query'] = query
     data['now'] = get_ist_now()
     return render(request, 'blog/search.html', data)
@@ -1450,7 +1713,7 @@ def check_student_email(request):
 
     if not email:
         return HttpResponse(
-            '<span style="color: #94a3b8; font-size: 13px;">Enter your GDG BCET email.</span>'
+            '<span style="color: #94a3b8; font-size: 13px;">Enter your BCET email.</span>'
         )
 
     match = re.fullmatch(STUDENT_EMAIL_REGEX, email)
@@ -1502,7 +1765,7 @@ def create_portfolio_account(request):
 
             match = re.fullmatch(STUDENT_EMAIL_REGEX, email)
             if not match:
-                messages.error(request, "Invalid email. Must match 'gdg bcet' pattern.")
+                messages.error(request, "Invalid email. Must match 'bcet' pattern.")
                 return render(request, 'blog/student_create_portfolio.html', {'step': 'form', 'email': email})
 
             username = match.group(1)
@@ -1877,49 +2140,6 @@ def student_email_verify_otp(request):
 
     return JsonResponse({'success': True, 'message': 'Email verified successfully!'})
 
-# DOB-Countdown
-def birthday_countdown(request, dob, username):
-    try:
-        dob_date = date.fromisoformat(dob)
-    except ValueError:
-        return HttpResponse("Invalid date", status=400)
-
-    now = timezone.localtime()
-    today = now.date()
-
-    # Today Birthday
-    if today.month == dob_date.month and today.day == dob_date.day:
-        return render(request, "blog/includes/birthday_countdown.html", {
-            "is_birthday": True,
-            "username": username,
-        })
-
-    # Next birthday calculate
-    year = today.year + (
-        (today.month, today.day) > (dob_date.month, dob_date.day)
-    )
-
-    try:
-        birthday = date(year, dob_date.month, dob_date.day)
-    except ValueError:  # 29 February
-        birthday = date(year, 2, 28)
-
-    target = timezone.make_aware(
-        datetime.combine(birthday, time.min),
-        timezone.get_current_timezone(),
-    )
-
-    remaining = max(0, int((target - now).total_seconds()))
-
-    return render(request, "blog/includes/birthday_countdown.html", {
-        "is_birthday": False,
-        "username": username,
-        "days": remaining // 86400,
-        "hours": (remaining % 86400) // 3600,
-        "minutes": (remaining % 3600) // 60,
-        "seconds": remaining % 60,
-    })
-
 # Edit portfolio
 @login_required(login_url='student_login')
 def student_portfolio_edit(request, username):
@@ -1930,6 +2150,35 @@ def student_portfolio_edit(request, username):
     portfolio, _ = StudentPortfolio.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
+        form_section = request.POST.get('form_section', 'profile')
+
+        if form_section == 'about':
+            portfolio.bio = request.POST.get('bio', '').strip()
+            portfolio.skills = request.POST.get('skills', '').strip()
+            portfolio.hobbies = request.POST.get('hobbies', '').strip()
+            portfolio.save(update_fields=['bio', 'skills', 'hobbies', 'updated_at'])
+            messages.success(request, "About & Skills updated successfully!")
+            return redirect('student_portfolio_profile', username=request.user.username)
+
+        if form_section == 'images':
+            try:
+                if request.POST.get('clear_profile_pic'):
+                    portfolio.profile_pic = None
+                elif request.FILES.get('profile_pic'):
+                    portfolio.profile_pic = request.FILES['profile_pic']
+
+                if request.POST.get('clear_banner'):
+                    portfolio.banner = None
+                elif request.FILES.get('banner'):
+                    portfolio.banner = request.FILES['banner']
+
+                portfolio.save()
+                messages.success(request, "Profile images updated successfully!")
+                return redirect('student_portfolio_profile', username=request.user.username)
+            except ValidationError as ve:
+                messages.error(request, ve.message if hasattr(ve, 'message') else str(ve))
+                return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': request.user.username})}?section=images")
+
         # Update username
         new_username = request.POST.get('username', '').strip().lower()
         if new_username and new_username != request.user.username:
@@ -2023,6 +2272,9 @@ def student_portfolio_edit(request, username):
         dur_val = request.POST.get('degree_duration_years', '').strip()
         portfolio.degree_duration_years = int(dur_val) if (dur_val.isdigit() and int(dur_val) > 0) else 4
 
+        # save student section
+        portfolio.section = request.POST.get('section', '').strip()
+
         # Graduation Year (Batch)
         user_batch_val = request.POST.get('batch_year', '').strip()
         if user_batch_val:
@@ -2034,8 +2286,12 @@ def student_portfolio_edit(request, username):
         portfolio.full_name = request.POST.get('full_name', '').strip()
         portfolio.headline = request.POST.get('headline', '').strip()
         portfolio.department = request.POST.get('department', '').strip()
-        portfolio.bio = request.POST.get('bio', '').strip()
-        portfolio.skills = request.POST.get('skills', '').strip()
+        if 'bio' in request.POST:
+            portfolio.bio = request.POST.get('bio', '').strip()
+        if 'skills' in request.POST:
+            portfolio.skills = request.POST.get('skills', '').strip()
+        if 'hobbies' in request.POST:
+            portfolio.hobbies = request.POST.get('hobbies', '').strip()
         portfolio.website = request.POST.get('website', '').strip()
         portfolio.github = request.POST.get('github', '').strip()
         portfolio.linkedin = request.POST.get('linkedin', '').strip()
@@ -2047,51 +2303,48 @@ def student_portfolio_edit(request, username):
         dob = request.POST.get('dob', '').strip()
         portfolio.dob = dob or None
 
-
         # Verified socials
         if portfolio.is_bluetick:
             portfolio.instagram = request.POST.get('instagram', '').strip()
             portfolio.facebook = request.POST.get('facebook', '').strip()
             portfolio.twitter = request.POST.get('twitter', '').strip()
 
-        # Avatar handling
-        if request.POST.get('clear_profile_pic'):
-            if portfolio.profile_pic:
-                portfolio.profile_pic.delete(save=False)
+        try:
+            # Avatar handling
+            if request.POST.get('clear_profile_pic'):
                 portfolio.profile_pic = None
-        elif request.FILES.get('profile_pic'):
-            if portfolio.profile_pic:
-                portfolio.profile_pic.delete(save=False)
-            portfolio.profile_pic = request.FILES['profile_pic']
+            elif request.FILES.get('profile_pic'):
+                portfolio.profile_pic = request.FILES['profile_pic']
 
-        # Banner handling
-        if request.POST.get('clear_banner'):
-            if portfolio.banner:
-                portfolio.banner.delete(save=False)
+            # Banner handling
+            if request.POST.get('clear_banner'):
                 portfolio.banner = None
-        elif request.FILES.get('banner'):
-            if portfolio.banner:
-                portfolio.banner.delete(save=False)
-            portfolio.banner = request.FILES['banner']
+            elif request.FILES.get('banner'):
+                portfolio.banner = request.FILES['banner']
 
-        # Resume handling
-        if request.POST.get('clear_resume'):
-            if portfolio.resume:
-                portfolio.resume.delete(save=False)
+            # Resume handling
+            if request.POST.get('clear_resume'):
                 portfolio.resume = None
-        elif request.FILES.get('resume'):
-            if portfolio.resume:
-                portfolio.resume.delete(save=False)
-            portfolio.resume = request.FILES['resume']
+            elif request.FILES.get('resume'):
+                portfolio.resume = request.FILES['resume']
 
-        portfolio.save()
-        messages.success(request, "Portfolio updated successfully!")
-        return redirect('student_portfolio_profile', username=request.user.username)
+            portfolio.save()
+            messages.success(request, "Portfolio updated successfully!")
+            return redirect('student_portfolio_profile', username=request.user.username)
+        except ValidationError as ve:
+            messages.error(request, ve.message if hasattr(ve, 'message') else str(ve))
+            return redirect('student_portfolio_edit', username=request.user.username)
 
+    section_list = ['CSE - A', 'CSE - B', 'CSE - C', 'AIML', 'ECE+EE', 'IT+ME+CE', 'BBA']
     return render(request, 'blog/student_edit_portfolio.html', {
         'portfolio': portfolio,
         'profile_user': request.user,
         'gender_list': portfolio._meta.get_field('gender').choices,
+        'section_list': section_list,
+        'educations': portfolio.educations.all(),
+        'projects': portfolio.projects.all(),
+        'certifications': portfolio.certifications.all(),
+        'custom_links': portfolio.custom_links.all(),
     })
 
 
@@ -2135,4 +2388,335 @@ def student_portfolio_profile(request, username):
         'is_private_locked': False,
         'is_blocked_locked': False,
         'relationship_badge': relationship_badge,
+        'educations': portfolio.educations.all(),
+        'projects': portfolio.projects.all(),
+        'certifications': portfolio.certifications.all(),
+        'custom_links': portfolio.custom_links.filter(is_active=True),
     })
+
+
+# Student Linktree Page
+def student_portfolio_linktree(request, username):
+    user_obj = get_object_or_404(User, username__iexact=username)
+    portfolio, _ = StudentPortfolio.objects.get_or_create(user=user_obj)
+    is_owner = request.user.is_authenticated and request.user == user_obj
+
+    relationship_badge = None
+    if request.user.is_authenticated and not is_owner:
+        relationship_badge = portfolio.get_relationship_to(request.user)
+
+    # Blocked check
+    if portfolio.is_block and not is_owner:
+        return render(request, 'blog/student_portfolio_linktree.html', {
+            'profile_user': user_obj,
+            'portfolio': portfolio,
+            'is_owner': False,
+            'is_private_locked': False,
+            'is_blocked_locked': True,
+            'relationship_badge': None,
+        })
+
+    # Privacy check
+    if not portfolio.is_public and not is_owner:
+        return render(request, 'blog/student_portfolio_linktree.html', {
+            'profile_user': user_obj,
+            'portfolio': portfolio,
+            'is_owner': False,
+            'is_private_locked': True,
+            'is_blocked_locked': False,
+            'relationship_badge': None,
+        })
+
+    custom_links = portfolio.custom_links.filter(is_active=True).order_by('order', 'id')
+    projects = portfolio.projects.all()
+    certifications = portfolio.certifications.all()
+
+    # Calculate total clicks and total links count for stats summary
+    total_clicks = sum(cl.click_count for cl in custom_links)
+    standard_links_count = sum(1 for field in [
+        portfolio.resume, portfolio.github, portfolio.linkedin, portfolio.website,
+        portfolio.instagram if portfolio.is_bluetick else None,
+        portfolio.facebook if portfolio.is_bluetick else None,
+        portfolio.twitter if portfolio.is_bluetick else None,
+    ] if field)
+    total_links_count = custom_links.count() + standard_links_count
+
+    return render(request, 'blog/student_portfolio_linktree.html', {
+        'profile_user': user_obj,
+        'portfolio': portfolio,
+        'is_owner': is_owner,
+        'is_private_locked': False,
+        'is_blocked_locked': False,
+        'relationship_badge': relationship_badge,
+        'custom_links': custom_links,
+        'projects': projects,
+        'certifications': certifications,
+        'total_clicks': total_clicks,
+        'total_links_count': total_links_count,
+    })
+
+
+# Linktree click counter
+def student_portfolio_linktree_click(request, username, link_id):
+    link = get_object_or_404(StudentCustomLink, id=link_id, profile__user__username__iexact=username)
+    StudentCustomLink.objects.filter(id=link_id).update(click_count=F('click_count') + 1)
+    return redirect(link.url)
+
+
+# ---------------- Education CRUD ----------------
+@login_required(login_url='student_login')
+def student_portfolio_education_save(request, username, item_id=None):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+
+    if request.method == 'POST':
+        institution = request.POST.get('institution', '').strip()
+        degree = request.POST.get('degree', '').strip()
+        field_of_study = request.POST.get('field_of_study', '').strip()
+        start_year = request.POST.get('start_year', '').strip()
+        end_year = request.POST.get('end_year', '').strip()
+        grade_or_cgpa = request.POST.get('grade_or_cgpa', '').strip()
+        description = request.POST.get('description', '').strip()
+
+        if not institution:
+            messages.error(request, "Institution name is required.")
+            return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=education")
+
+        if item_id:
+            edu = get_object_or_404(StudentEducation, id=item_id, profile=portfolio)
+        else:
+            edu = StudentEducation(profile=portfolio)
+
+        edu.institution = institution
+        edu.degree = degree
+        edu.field_of_study = field_of_study
+        edu.start_year = int(start_year) if (start_year.isdigit() and len(start_year) == 4) else None
+        edu.end_year = int(end_year) if (end_year.isdigit() and len(end_year) == 4) else None
+        edu.grade_or_cgpa = grade_or_cgpa
+        edu.description = description
+        edu.save()
+
+        messages.success(request, "Education details saved successfully!")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=education")
+
+
+@login_required(login_url='student_login')
+def student_portfolio_education_delete(request, username, item_id):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+    edu = get_object_or_404(StudentEducation, id=item_id, profile=portfolio)
+    edu.delete()
+    messages.success(request, "Education entry deleted.")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=education")
+
+
+# ---------------- Project CRUD ----------------
+@login_required(login_url='student_login')
+def student_portfolio_project_save(request, username, item_id=None):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        description = request.POST.get('description', '').strip()
+        skills_used = request.POST.get('skills_used', '').strip()
+        project_url = request.POST.get('project_url', '').strip()
+        github_url = request.POST.get('github_url', '').strip()
+        start_date = request.POST.get('start_date', '').strip() or None
+        end_date = request.POST.get('end_date', '').strip() or None
+        is_current = request.POST.get('is_current') in ['1', 'true', 'on', True]
+
+        if not title:
+            messages.error(request, "Project title is required.")
+            return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=projects")
+
+        if item_id:
+            proj = get_object_or_404(StudentProject, id=item_id, profile=portfolio)
+        else:
+            proj = StudentProject(profile=portfolio)
+
+        proj.title = title
+        proj.description = description
+        proj.skills_used = skills_used
+        proj.project_url = project_url
+        proj.github_url = github_url
+        proj.start_date = start_date
+        proj.end_date = None if is_current else end_date
+        proj.is_current = is_current
+
+        if request.POST.get('clear_media'):
+            proj.media = None
+        elif request.FILES.get('media'):
+            proj.media = request.FILES['media']
+
+        proj.save()
+        messages.success(request, "Project details saved successfully!")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=projects")
+
+
+@login_required(login_url='student_login')
+def student_portfolio_project_delete(request, username, item_id):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+    proj = get_object_or_404(StudentProject, id=item_id, profile=portfolio)
+    proj.delete()
+    messages.success(request, "Project deleted successfully.")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=projects")
+
+
+# ---------------- Certification CRUD ----------------
+@login_required(login_url='student_login')
+def student_portfolio_certification_save(request, username, item_id=None):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        issuing_organization = request.POST.get('issuing_organization', '').strip()
+        issue_date = request.POST.get('issue_date', '').strip() or None
+        expiration_date = request.POST.get('expiration_date', '').strip() or None
+        credential_id = request.POST.get('credential_id', '').strip()
+        credential_url = request.POST.get('credential_url', '').strip()
+
+        if not name:
+            messages.error(request, "Badge / Certification name is required.")
+            return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=badges")
+
+        if item_id:
+            cert = get_object_or_404(StudentCertification, id=item_id, profile=portfolio)
+        else:
+            cert = StudentCertification(profile=portfolio)
+
+        cert.name = name
+        cert.issuing_organization = issuing_organization
+        cert.issue_date = issue_date
+        cert.expiration_date = expiration_date
+        cert.credential_id = credential_id
+        cert.credential_url = credential_url
+
+        if request.POST.get('clear_media'):
+            cert.media = None
+        elif request.FILES.get('media'):
+            cert.media = request.FILES['media']
+
+        cert.save()
+        messages.success(request, "Badge / Certification saved successfully!")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=badges")
+
+
+@login_required(login_url='student_login')
+def student_portfolio_certification_delete(request, username, item_id):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+    cert = get_object_or_404(StudentCertification, id=item_id, profile=portfolio)
+    cert.delete()
+    messages.success(request, "Badge / Certification deleted.")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=badges")
+
+
+# ---------------- Custom Link CRUD ----------------
+@login_required(login_url='student_login')
+def student_portfolio_custom_link_save(request, username, item_id=None):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+
+    if request.method == 'POST':
+        title = request.POST.get('title', '').strip()
+        url = request.POST.get('url', '').strip()
+        icon_name = request.POST.get('icon_name', 'link').strip() or 'link'
+        order = request.POST.get('order', '0').strip()
+        is_active = request.POST.get('is_active') in ['1', 'true', 'on', True]
+
+        if not title or not url:
+            messages.error(request, "Title and URL are required.")
+            return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=links")
+
+        if not (url.startswith('http://') or url.startswith('https://')):
+            url = 'https://' + url
+
+        if item_id:
+            link = get_object_or_404(StudentCustomLink, id=item_id, profile=portfolio)
+        else:
+            link = StudentCustomLink(profile=portfolio)
+
+        link.title = title
+        link.url = url
+        link.icon_name = icon_name
+        link.order = int(order) if order.isdigit() else 0
+        link.is_active = is_active
+        link.save()
+
+        messages.success(request, "Link saved successfully!")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=links")
+
+
+@login_required(login_url='student_login')
+def student_portfolio_custom_link_delete(request, username, item_id):
+    if request.user.username.lower() != username.lower() and not request.user.is_superuser:
+        messages.error(request, "Permission denied.")
+        return redirect('student_portfolio_profile', username=username)
+
+    portfolio = get_object_or_404(StudentPortfolio, user=request.user)
+    link = get_object_or_404(StudentCustomLink, id=item_id, profile=portfolio)
+    link.delete()
+    messages.success(request, "Link deleted.")
+    return redirect(f"{reverse('student_portfolio_edit', kwargs={'username': username})}?section=links")
+
+# Profile API
+def api_portfolio_data(request, api_key, username):
+    if api_key != settings.PORTFOLIO_API_KEY:
+        return JsonResponse({'error': 'Invalid API key or username'}, status=403)
+
+    user_obj = get_object_or_404(User, username__iexact=username)
+    portfolio, _ = StudentPortfolio.objects.get_or_create(user=user_obj)
+    educations = list(portfolio.educations.values('institution', 'degree', 'field_of_study', 'start_year', 'end_year', 'grade_or_cgpa', 'description'))
+    projects = list(portfolio.projects.values('title', 'description', 'skills_used', 'project_url', 'github_url', 'start_date', 'end_date', 'is_current'))
+    certifications = list(portfolio.certifications.values('name', 'issuing_organization', 'issue_date', 'expiration_date', 'credential_id', 'credential_url'))
+    custom_links = list(portfolio.custom_links.filter(is_active=True).values('title', 'url', 'icon_name', 'order', 'click_count'))
+
+    data = {
+        'username': user_obj.username,
+        'full_name': portfolio.full_name,
+        'headline': portfolio.headline,
+        'bio': portfolio.bio,
+        'skills': portfolio.skills,
+        'hobbies': portfolio.hobbies,
+        'website': portfolio.website,
+        'github': portfolio.github,
+        'linkedin': portfolio.linkedin,
+        'instagram': portfolio.instagram if portfolio.is_bluetick else None,
+        'facebook': portfolio.facebook if portfolio.is_bluetick else None,
+        'twitter': portfolio.twitter if portfolio.is_bluetick else None,
+        'profile_pic_url': request.build_absolute_uri(portfolio.profile_pic.url) if portfolio.profile_pic else None,
+        'banner_url': request.build_absolute_uri(portfolio.banner.url) if portfolio.banner else None,
+        'resume_url': request.build_absolute_uri(portfolio.resume.url) if portfolio.resume else None,
+        'is_public': portfolio.is_public,
+        'is_blocked': portfolio.is_block,
+        'educations': educations,
+        'projects': projects,
+        'certifications': certifications,
+        'custom_links': custom_links,
+    }
+
+    return JsonResponse(data)
