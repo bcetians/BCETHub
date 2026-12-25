@@ -1,6 +1,6 @@
 from pathlib import Path
 from decouple import config
-import cloudinary
+# import cloudinary
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -8,7 +8,7 @@ SECRET_KEY = config('SECRET_KEY')
 
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = ['bcet.pythonanywhere.com', '*']
+ALLOWED_HOSTS = ['bcet.pythonanywhere.com','*']
 
 INSTALLED_APPS = [
     'jazzmin',
@@ -18,10 +18,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
+    'django.contrib.sitemaps',
+
     'cloudinary',
     'cloudinary_storage',
-    
+
     'blog',
 ]
 

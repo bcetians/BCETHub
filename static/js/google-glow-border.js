@@ -390,7 +390,8 @@
     }
 })();
 
-// profile pop-up
+
+// Profile Pop
 (() => {
     let overlay, popupImage;
     let previousOverflow = "";

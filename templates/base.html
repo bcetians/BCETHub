@@ -9,20 +9,25 @@
 
     <!-- Page meta tags -->
     {% block meta %}
-    <meta name="description" content="BCETHub - Official Student Portal for Bengal College of Engineering and Technology.">
+    <meta name="description" content="BCETHub - Official Student Portal for Bengal College of Engineering and Technology. developed by Rishabh Kumar (@rishabhsahill).">
     <meta property="og:site_name" content="BCETHub">
     <meta property="og:title" content="BCETHub - Student Portal">
     <meta property="og:description" content="Routine, Notes, PYQs, Mess Menu, and Clubs at BCET.">
     <meta property="og:type" content="website">
+    <link
+        rel="canonical"
+        href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}"
+    />
     {% endblock %}
+    <meta name="author" content="Rishabh Kumar (@rishabhsahill)">
 
     <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    
-    <link rel="stylesheet" href="{% static 'css/main-style.css' %}?v=2.9">
+
+    <link rel="stylesheet" href="{% static 'css/main-style.css' %}?v=3.1">
 
     <script src="https://unpkg.com/htmx.org@2.0.6"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -33,9 +38,10 @@
 
     <link rel="manifest" href="{% static 'pwaj/manifest.json' %}">
     <meta name="theme-color" content="#1e293b">
-    
-    <script src="{% static 'js/google-glow-border.js' %}"></script>
-    
+
+    <script src="{% static 'js/google-glow-border.js' %}?v=3.3"></script>
+
+    <meta name="google-site-verification" content="9QXUaCOebH2A68wuX2F4eMSypgWV6qZbk2vUr-B8owI" />
     {% block style %}
     <!-- Style -->
     {% endblock %}
@@ -300,7 +306,7 @@
     {% include 'includes/footer.html' %}
     {% endblock %}
 
-    <!-- <script src="{% static 'js/main-script.js' %}"></script> -->
+     <script src="{% static 'js/main-script.js' %}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
