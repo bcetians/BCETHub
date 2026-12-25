@@ -60,7 +60,7 @@ urlpatterns = [
     path('profile/<str:username>/linktree/', views.student_portfolio_linktree, name='student_portfolio_linktree'),
     path('profile/<str:username>/linktree', views.student_portfolio_linktree, name='student_portfolio_linktree_alt'),
     path('profile/<str:username>/linktree/<int:link_id>/click/', views.student_portfolio_linktree_click, name='student_portfolio_linktree_click'),
-    
+
     # Portfolio items (Add / Edit / Delete)
     path('profile/<str:username>/education/save/', views.student_portfolio_education_save, name='student_portfolio_education_save'),
     path('profile/<str:username>/education/<int:item_id>/save/', views.student_portfolio_education_save, name='student_portfolio_education_edit'),
@@ -81,5 +81,5 @@ urlpatterns = [
     path('change-password/', views.change_password, name='change_password'),
     path('change-password', views.change_password, name='change_password_alt'),
 
-    path('p/<str:api_key>/<str:username>/', views.api_portfolio_data, name='api_portfolio_data'),
+    path('api/p/<str:api_key>/<str:username>/', views.api_portfolio_data, name='api_portfolio_data'),
 ]

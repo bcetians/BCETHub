@@ -2,6 +2,7 @@
 
 <!-- Meta tags -->
 {% block meta %}
+
 <meta
   name="description"
   content="{% if portfolio.bio %}{{ portfolio.bio|striptags|truncatewords:25 }}{% elif portfolio.headline %}{{ portfolio.headline }}{% else %}Student at BCET. Click to explore portfolio, skills, projects, and connect links.{% endif %}"
@@ -37,7 +38,67 @@
   property="twitter:image"
   content="{{ request.scheme }}://{{ request.get_host }}{% if portfolio.profile_pic %}{{ portfolio.profile_pic.url }}{% else %}{% static 'img/defult.jpeg' %}{% endif %}"
 />
-{% endif %} {% endblock %} {% block content %} {% if is_blocked_locked %}
+{% endif %} 
+
+<link
+  rel="canonical"
+  href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}"
+/>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "{{ request.build_absolute_uri|escapejs }}",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "{{ request.build_absolute_uri|escapejs }}#person",
+    "name": "{% if portfolio.display_name %}{{ portfolio.display_name|escapejs }}{% else %}@{{ profile_user.username|escapejs }}{% endif %}",
+    "alternateName": "{{ profile_user.username|escapejs }}",
+    "url": "{{ request.build_absolute_uri|escapejs }}",
+    {% if portfolio.headline %}
+    "jobTitle": "{{ portfolio.headline|striptags|escapejs }}",
+    {% else %}
+    "jobTitle": "Student",
+    {% endif %}
+    {% if portfolio.bio %}
+    "description": "{{ portfolio.bio|striptags|truncatewords:40|escapejs }}",
+    {% endif %}
+    "sameAs": [
+      {% if portfolio.github %}
+      "{{ portfolio.github|escapejs }}"
+      {% endif %}
+
+      {% if portfolio.linkedin %}
+      {% if portfolio.github %},{% endif %}
+      "{{ portfolio.linkedin|escapejs }}"
+      {% endif %}
+
+      {% if portfolio.website %}
+      {% if portfolio.github or portfolio.linkedin %},{% endif %}
+      "{{ portfolio.website|escapejs }}"
+      {% endif %}
+
+      {% if portfolio.is_bluetick and portfolio.instagram %}
+      {% if portfolio.github or portfolio.linkedin or portfolio.website %},{% endif %}
+      "{{ portfolio.instagram_url|escapejs }}"
+      {% endif %}
+
+      {% if portfolio.is_bluetick and portfolio.facebook %}
+      {% if portfolio.github or portfolio.linkedin or portfolio.website or portfolio.instagram %},{% endif %}
+      "{{ portfolio.facebook_url|escapejs }}"
+      {% endif %}
+
+      {% if portfolio.is_bluetick and portfolio.twitter %}
+      {% if portfolio.github or portfolio.linkedin or portfolio.website or portfolio.instagram or portfolio.facebook %},{% endif %}
+      "{{ portfolio.twitter_url|escapejs }}"
+      {% endif %}
+    ]
+  }
+}
+</script>
+
+{% endblock %} {% block content %} {% if is_blocked_locked %}
 <!-- Blocked profile notice -->
 <div
   class="bcet-portfolio-container"
